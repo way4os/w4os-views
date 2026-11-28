@@ -7,7 +7,7 @@ describe('the admin of a site', function () {
     test('is read from the contract: its pages in their order, each with what it shows', function () {
         $admin = (new Contract(contract()))->adminOf();
 
-        expect(array_column($admin['pages'], 'name'))->toBe(['dashboard', 'settings', 'avatars', 'regions', 'simulators', 'services', 'shortcodes', 'health'])
+        expect(array_column($admin['pages'], 'name'))->toBe(['dashboard', 'grid', 'connection', 'simulators', 'regions', 'avatars', 'services', 'site', 'health'])
             ->and($admin['pages'][0])->toBe(['name' => 'dashboard', 'label' => 'dashboard_title', 'parts' => [['kind' => 'dashboard']]])
             // A contract that says none (an engine of before): no page, the bridge has nothing to draw from it
             ->and((new Contract(['paths' => []] + ['x-admin' => ['pages' => 'x']]))->adminOf()['pages'])->toBe([]);
@@ -40,29 +40,38 @@ describe('the admin of a site', function () {
             ->and(Contract::sections($grid, []))->toBe($grid);
     });
 
-    test('is the menu of whoever looks: a part they may not see is left out, a tab or a page with nothing left too', function () {
+    test('is the menu of whoever looks: a part they may not see is left out, a page with no part and no child left too', function () {
         $pages = (new Contract(contract()))->adminOf()['pages'];
         // Someone who sees the lists and the health, no settings at all
-        $menu = AdminMenu::of($pages, static fn (array $part): bool => in_array($part['kind'], ['dashboard', 'list', 'health'], true));
-        $tabs = static fn (string $name): array => array_column(array_values(array_filter($menu, static fn (array $page): bool => $page['name'] === $name))[0]['tabs'] ?? [], 'name');
+        $menu = array_column(AdminMenu::of($pages, static fn (array $part): bool => in_array($part['kind'], ['dashboard', 'list', 'health'], true)), null, 'name');
+        // Someone who sees the settings alone
+        $settings = array_column(AdminMenu::of($pages, static fn (array $part): bool => $part['kind'] === 'settings'), null, 'name');
 
-        expect(array_column($menu, 'name'))->toBe(['dashboard', 'avatars', 'regions', 'simulators', 'health'])
-            ->and($tabs('avatars'))->toBe(['list', 'posts'])
-            ->and($tabs('regions'))->toBe(['list'])
+        expect(array_keys($menu))->toBe(['dashboard', 'simulators', 'regions', 'avatars', 'health'])
+            ->and(array_column($menu['avatars']['children'], 'name'))->toBe(['posts'])
+            ->and($menu['regions'])->toBe(['name' => 'regions', 'label' => 'regions_title', 'parts' => [['kind' => 'list', 'type' => 'regions']]])
             // Everything seen: the tree as it is
             ->and(AdminMenu::of($pages, static fn (array $part): bool => true))->toBe($pages)
-            // A tab that keeps a part of several keeps only that one
-            ->and(AdminMenu::of($pages, static fn (array $part): bool => $part['kind'] === 'site')[0]['tabs'][0])
-            ->toBe(['name' => 'connection', 'label' => 'admin_connection', 'parts' => [['kind' => 'site', 'section' => 'connection']]]);
+            // A page that keeps a part of several keeps only that one
+            ->and($settings['connection'])->toBe(['name' => 'connection', 'label' => 'admin_connection', 'parts' => [['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]]])
+            // A page with nothing of its own left keeps its children: a heading over them
+            ->and($settings['regions'])->toBe(['name' => 'regions', 'label' => 'regions_title', 'children' => [['name' => 'map', 'label' => 'settings_menu_map', 'parts' => [['kind' => 'settings', 'group' => 'map']]]]])
+            ->and(array_keys($settings))->toBe(['grid', 'connection', 'regions', 'avatars', 'services']);
     });
 
-    test('finds the page and the tab a part is shown on', function () {
+    test('finds the page a part is shown on, by its path, and the parts of a path', function () {
         $pages = (new Contract(contract()))->adminOf()['pages'];
 
-        expect(AdminMenu::where($pages, ['kind' => 'settings', 'group' => 'map']))->toBe(['page' => 'regions', 'tab' => 'map'])
-            ->and(AdminMenu::where($pages, ['kind' => 'list', 'type' => 'simulators']))->toBe(['page' => 'simulators', 'tab' => null])
-            ->and(AdminMenu::where($pages, ['kind' => 'settings', 'group' => 'search']))->toBe(['page' => 'search', 'tab' => null])
-            ->and(AdminMenu::where($pages, ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]))->toBe(['page' => 'settings', 'tab' => 'connection'])
-            ->and(AdminMenu::where($pages, ['kind' => 'list', 'type' => 'nothing']))->toBeNull();
+        expect(AdminMenu::where($pages, ['kind' => 'settings', 'group' => 'map']))->toBe('regions/map')
+            ->and(AdminMenu::where($pages, ['kind' => 'list', 'type' => 'simulators']))->toBe('simulators')
+            ->and(AdminMenu::where($pages, ['kind' => 'settings', 'group' => 'search']))->toBe('services/search')
+            ->and(AdminMenu::where($pages, ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]))->toBe('connection')
+            ->and(AdminMenu::where($pages, ['kind' => 'settings', 'group' => 'grid', 'sections' => ['avatars']]))->toBe('avatars/settings')
+            ->and(AdminMenu::where($pages, ['kind' => 'site', 'section' => 'helpers']))->toBe('services/helpers')
+            ->and(AdminMenu::where($pages, ['kind' => 'list', 'type' => 'nothing']))->toBeNull()
+            ->and(AdminMenu::at($pages, 'regions'))->toBe([['kind' => 'list', 'type' => 'regions']])
+            ->and(array_column(AdminMenu::at($pages, 'avatars/settings'), 'kind'))->toBe(['settings', 'settings', 'site'])
+            ->and(AdminMenu::at($pages, 'services'))->toBe([])
+            ->and(AdminMenu::at($pages, 'services/nothing'))->toBe([]);
     });
 });

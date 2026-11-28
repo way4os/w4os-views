@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- update (admin): the pages of the admin have children, no tabs; a part is found by the path of its page (AdminMenu::where(), at())
 - new (admin): the admin of a site read from the contract (x-admin): its menu for whoever looks, the form of the site's own settings, the sections a part shows
 - new (notices): a notice of the engine as HTML, its lines kept, a command as code on a line of its own (Notice::html())
 - new (detail): the detail of a list ends with a link back to its row (detail_up), shown only where the detail is below the list
