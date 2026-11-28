@@ -275,6 +275,81 @@ final class Contract
     }
 
     /**
+     * The admin of a site, as the contract says it (`x-admin`): `pages`, the pages of its menu in their order (AdminMenu), and
+     * `site`, the form of the settings the site has of its own (siteFormOf()). An engine that does not say it yet: its own
+     * (Api\Admin::document()); none: no page.
+     *
+     * @return array{pages: list<array<string,mixed>>, site: ?array<string,mixed>}
+     */
+    public function adminOf(): array
+    {
+        $admin = $this->document['x-admin'] ?? (class_exists(\W4OS\Engine\Api\Admin::class) ? \W4OS\Engine\Api\Admin::document() : []);
+        $pages = is_array($admin['pages'] ?? null) ? array_values(array_filter($admin['pages'], fn ($page) => is_array($page) && isset($page['name'], $page['label']))) : [];
+
+        return ['pages' => $pages, 'site' => is_array($admin['site'] ?? null) ? $admin['site'] : null];
+    }
+
+    /**
+     * The form of the settings a site has of its own (its connection to the grid, the address of its helpers, who manages), in
+     * the shape of a form of settings (settingsOf()): the bridge stores the values. Null when the contract describes none.
+     *
+     * @return ?array<string,mixed>
+     */
+    public function siteFormOf(): ?array
+    {
+        $x = $this->adminOf()['site'];
+        if ($x === null) {
+            return null;
+        }
+        $change = $this->siteAccess('settings');
+        $fields = array_values(array_map(function ($field) use ($change) {
+            $field += ['label' => 'field_'.$field['name'], 'type' => 'text', 'group' => ''] + $this->valuesOf($field);
+            isset($field['access']['level']) || $field['access']['level'] = $change['level'];
+
+            return $field;
+        }, array_filter((array) ($x['fields'] ?? []), fn ($field) => isset($field['name']))));
+
+        return [
+            'group' => 'site',
+            'title' => (string) ($x['title'] ?? 'admin_settings'),
+            'submit' => (string) ($x['submit'] ?? 'action_save'),
+            'menu' => (string) ($x['menu'] ?? $x['title'] ?? 'admin_settings'),
+            'saved' => (string) ($x['saved'] ?? 'settings_saved'),
+            'description' => [],
+            'preview' => null,
+            'fields' => $fields,
+            'groups' => array_values(array_filter((array) ($x['groups'] ?? []), fn ($group) => isset($group['name'], $group['label']))),
+            'read' => $change,
+            'change' => $change,
+            'scoped' => false,
+        ];
+    }
+
+    /**
+     * A form with the sections a part of the admin names only (`sections` of a part of settings, `section` of a part of the
+     * site): their groups and their fields, in the order named. None named: the form as it is.
+     *
+     * @param array<string,mixed> $form a form of settings (settingsOf(), siteFormOf())
+     * @param list<string> $names
+     * @return array<string,mixed>
+     */
+    public static function sections(array $form, array $names): array
+    {
+        if ($names === []) {
+            return $form;
+        }
+        $groups = array_column((array) ($form['groups'] ?? []), null, 'name');
+        $form['groups'] = array_values(array_filter(array_map(fn ($name) => $groups[$name] ?? null, $names)));
+        $fields = [];
+        foreach ($names as $name) {
+            array_push($fields, ...array_values(array_filter((array) ($form['fields'] ?? []), fn ($field) => ($field['group'] ?? '') === $name)));
+        }
+        $form['fields'] = $fields;
+
+        return $form;
+    }
+
+    /**
      * Who may do an operation, as the contract says (`x-access`: the lowest level on what is not one's own, whether one may on
      * one's own account); an engine that does not say it yet: its rule (Api\Access::of()).
      *
