@@ -8,7 +8,10 @@ describe('the admin of a site', function () {
         $admin = (new Contract(contract()))->adminOf();
 
         expect(array_column($admin['pages'], 'name'))->toBe(['dashboard', 'grid', 'connection', 'simulators', 'regions', 'avatars', 'services', 'site', 'health'])
-            ->and($admin['pages'][0])->toBe(['name' => 'dashboard', 'label' => 'dashboard_title', 'parts' => [['kind' => 'dashboard']]])
+            ->and(array_diff_key($admin['pages'][0], ['parts' => 1]))->toBe(['name' => 'dashboard', 'label' => 'dashboard_title'])
+            // The dashboard with what it shows, as the engine says it: its notices, its cards
+            ->and(array_keys($admin['pages'][0]['parts'][0]))->toBe(['kind', 'notices', 'cards'])
+            ->and(array_column($admin['pages'][0]['parts'][0]['cards'], 'kind'))->toBe(['block', 'block', 'count', 'count', 'counts', 'rows'])
             // A contract that says none (an engine of before): no page, the bridge has nothing to draw from it
             ->and((new Contract(['paths' => []] + ['x-admin' => ['pages' => 'x']]))->adminOf()['pages'])->toBe([]);
     });
