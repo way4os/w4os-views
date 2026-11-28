@@ -62,7 +62,8 @@ final class ListHtml
                 $cells .= ($i === 0 ? '<th scope="row"' : '<td').' class="'.self::columnClass($column).'">'.$value.($i === 0 ? '</th>' : '</td>');
             }
             $classes = trim(($selected ? 'is-selected' : '').($row->status === null ? '' : ' w4os-'.$row->status));
-            $body .= '<tr'.($classes === '' ? '' : ' class="'.self::e($classes).'"').'>'.$cells.'</tr>';
+            // The row of a list with a detail is a place its detail leads back to
+            $body .= '<tr'.($detail === null ? '' : ' id="'.self::e(self::rowId($detail->region, $row->id)).'"').($classes === '' ? '' : ' class="'.self::e($classes).'"').'>'.$cells.'</tr>';
         }
         $type = (string) ($view->list['type'] ?? '');
 
@@ -91,11 +92,12 @@ final class ListHtml
 
     /**
      * An item: its picture and its name, its teleport link when it has links (`tpLinks`: on the value of the field that names the
-     * place, `teleport`, else a line of its own), its groups of fields, its actions.
+     * place, `teleport`, else a line of its own), its groups of fields, its actions; as the detail of a list, a last link back to
+     * its row ($up, its anchor: `detail_up`), shown where the detail is below the list.
      *
      * @param array<string,mixed> $options
      */
-    public static function item(ItemView $item, array $options, string $region = 'w4os-detail'): string
+    public static function item(ItemView $item, array $options, string $region = 'w4os-detail', ?string $up = null): string
     {
         $t = self::texts($options);
         $level = in_array($options['level'] ?? 'h2', ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'], true) ? (string) ($options['level'] ?? 'h2') : 'h2';
@@ -145,8 +147,16 @@ final class ListHtml
             $actions = (string) ($options['actions'])($item);
             $actions === '' || $html .= '<div class="w4os-detail-actions">'.$actions.'</div>';
         }
+        // Under a list (a narrow screen), the way back to the row it was opened from, a small link as the others
+        $up === null || $html .= '<p class="w4os-detail-up">'.Link::html($up, $t('detail_up'), 'more').'</p>';
 
         return $html;
+    }
+
+    /** The id of a row of a list with a detail: where the detail of that row leads back to. */
+    private static function rowId(string $region, string $id): string
+    {
+        return $region.'-row-'.$id;
     }
 
     /**
@@ -160,7 +170,7 @@ final class ListHtml
         $region = self::e($view->region);
         $detail = $view->detail === null
             ? '<section id="'.$region.'" class="w4os-detail" hidden></section>'
-            : '<section id="'.$region.'" class="w4os-detail" aria-labelledby="'.$region.'-title">'.self::item($view->detail, $options, $view->region).'</section>';
+            : '<section id="'.$region.'" class="w4os-detail" aria-labelledby="'.$region.'-title">'.self::item($view->detail, $options, $view->region, '#'.self::rowId($view->region, $view->detail->id)).'</section>';
 
         return '<div class="w4os-list-detail" data-w4os-list-detail data-region="'.$region.'" data-param="'.self::e($view->param).'">'
             // The rows without their pictures when the page asks it (a search: the name and the time, the picture in the detail)

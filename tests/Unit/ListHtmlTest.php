@@ -119,12 +119,28 @@ describe('a list with the detail of the item it selects', function () {
 
         expect($html)->toStartWith('<div class="w4os-list-detail" data-w4os-list-detail data-region="w4os-detail" data-param="id"><div class="w4os-ld has-detail"><div class="w4os-ld-list">')
             ->toContain('<a class="w4os-row-link" href="?q=sea&amp;id=p1#w4os-detail" data-w4os-select="p1" aria-controls="w4os-detail">Sea view</a>')
-            ->toContain('<tr class="is-selected"><th scope="row" class="w4os-col-text"><a class="w4os-row-link" href="?q=sea&amp;id=p2#w4os-detail" data-w4os-select="p2" aria-controls="w4os-detail" aria-current="true">Hill</a>')
+            ->toContain('<tr id="w4os-detail-row-p2" class="is-selected"><th scope="row" class="w4os-col-text"><a class="w4os-row-link" href="?q=sea&amp;id=p2#w4os-detail" data-w4os-select="p2" aria-controls="w4os-detail" aria-current="true">Hill</a>')
             ->toContain('<section id="w4os-detail" class="w4os-detail" aria-labelledby="w4os-detail-title"><header class="w4os-detail-header"><h2 id="w4os-detail-title" class="w4os-detail-title" tabindex="-1">Hill</h2></header>')
             ->and(substr_count($html, 'aria-controls="w4os-detail" aria-current="true"'))->toBe(1)
             // None selected: its element there, hidden, for the script to fill
             ->and(ListHtml::listDetail(ListDetailView::of(ListView::of(land_list(), $lots, [], []), null), ['t' => bracketed()]))
             ->toContain('<div class="w4os-ld"><div class="w4os-ld-list">', '<section id="w4os-detail" class="w4os-detail" hidden></section>')->not->toContain('aria-current');
+    });
+
+    test('ends the detail with a link back to its row, shown only where the detail is below the list', function () use ($lots, $item, $groups) {
+        $html = ListHtml::listDetail(ListDetailView::of(ListView::of(land_list(), $lots, [], ['q' => 'sea', 'id' => 'p2']), $item, $groups), ['t' => bracketed()]);
+        $css = (string) file_get_contents(dirname(__DIR__, 2).'/assets/'.ListDetailView::ASSETS['css'][0]);
+        $js = (string) file_get_contents(dirname(__DIR__, 2).'/assets/'.ListDetailView::ASSETS['js'][0]);
+
+        // Each row a place to go back to; the link the last thing of the detail, a small link as the others (Link, "more")
+        expect($html)->toContain('<tr id="w4os-detail-row-p1">', '<tr id="w4os-detail-row-p2" class="is-selected">')
+            ->toContain('<p class="w4os-detail-up"><a class="w4os-more" href="#w4os-detail-row-p2">[detail_up]</a></p></section>')
+            // An item shown alone has no list to go back to
+            ->and(ListHtml::item(W4OS\Views\ItemView::of(land_list(), $item, $groups), ['t' => bracketed()]))->not->toContain('w4os-detail-up')
+            // Beside the list (a wide container) it is not shown
+            ->and(preg_replace('/\s+/', ' ', $css))->toContain('@container w4os-list-detail (min-width: 48rem) {', '.w4os-detail-up { display: none; }')
+            // With the script: the row brought into view, its link focused
+            ->and($js)->toContain('.w4os-detail-up a', 'scrollIntoView');
     });
 
     test('shows a place with its picture in full under its name, its description a text of its own without its label', function () use ($item) {

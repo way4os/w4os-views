@@ -44,7 +44,11 @@
 @container w4os-list-detail (min-width: 48rem) {
     .w4os-ld.has-detail { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
     .w4os-ld.has-detail .w4os-detail { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow: auto; }
+    /* Beside its list, the detail needs no way back to it */
+    .w4os-detail-up { display: none; }
 }
+/* Below its list (a narrow container): the link back to the row, at the end of the detail */
+.w4os-detail-up { margin: 1.25rem 0 0; }
 .w4os-detail-header { display: flex; align-items: center; gap: .75rem; }
 /* The picture of a place whole under its name, never cropped: its height follows its ratio, within the width of the detail and
    280 px; its description a text of its own after the fields */

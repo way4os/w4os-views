@@ -36,6 +36,17 @@
         event.preventDefault();
         swap(box, link.href, true);
     });
+    // The link back of a detail shown below its list: its row brought into view, its link focused (the anchor alone without this)
+    document.addEventListener('click', (event) => {
+        const up = event.target.closest?.('.w4os-detail-up a');
+        const row = up ? document.getElementById(decodeURIComponent(up.hash.slice(1))) : null;
+        if (!row || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+            return;
+        }
+        event.preventDefault();
+        row.scrollIntoView({ block: 'center' });
+        row.querySelector('a[data-w4os-select]')?.focus({ preventScroll: true });
+    });
     // As a list of tabs: the arrows move to the next or the previous result and show its detail
     document.addEventListener('keydown', (event) => {
         const link = event.target.closest?.('a[data-w4os-select]');
