@@ -8,7 +8,7 @@ The library takes plain arrays (the contract document, the engine's answers, the
 
 ## Rules of the engine, in one place
 
-When the engine's library is installed (`w4os/w4os-engine`, a bridge that bundles it), its classes answer: `W4OS\Engine\Api\Access` for who may do an operation, `W4OS\Engine\I18n\Catalog::doneKey()` for the message once an action is done. Without it (a remote engine), the same rule is read from the contract, written once here. The tests check every operation and action of the contract against both, so they never part.
+When the engine's library is installed (`way4os/w4os-engine`, a bridge that bundles it), its classes answer: `W4OS\Engine\Api\Access` for who may do an operation, `W4OS\Engine\I18n\Catalog::doneKey()` for the message once an action is done. Without it (a remote engine), the same rule is read from the contract, written once here. The tests check every operation and action of the contract against both, so they never part.
 
 ## Tests
 
@@ -27,7 +27,7 @@ When the engine's library is installed (`w4os/w4os-engine`, a bridge that bundle
 A bridge requires it as a path repository during development, the way it requires build-tools:
 
 ```json
-{ "name": "w4os/w4os-views", "url": "../w4os-views/", "type": "path", "options": { "symlink": true } }
+{ "name": "way4os/w4os-views", "url": "../w4os-views/", "type": "path", "options": { "symlink": true } }
 ```
 
 ## Commits

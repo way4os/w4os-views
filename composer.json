@@ -1,5 +1,5 @@
 {
-    "name": "w4os/w4os-views",
+    "name": "way4os/w4os-views",
     "description": "The view models of the w4os bridges: what a list, an item, a form or a card of the engine shows, read from its contract and its answers, for each bridge to render its own way",
     "type": "library",
     "license": "AGPL-3.0-or-later",
@@ -11,8 +11,16 @@
     ],
     "repositories": [
         {
-            "name": "w4os/w4os-engine",
+            "name": "way4os/w4os-engine",
             "url": "../opensim-engine/",
+            "type": "path",
+            "options": {
+                "symlink": true
+            }
+        },
+        {
+            "name": "way4os/opensim-rest-php",
+            "url": "../opensim-rest-php/",
             "type": "path",
             "options": {
                 "symlink": true
@@ -29,10 +37,10 @@
     "require-dev": {
         "pestphp/pest": "^3.8 || ^4.0",
         "magicoli/build-tools": "^0.1.2",
-        "w4os/w4os-engine": "@dev"
+        "way4os/w4os-engine": "@dev"
     },
     "suggest": {
-        "w4os/w4os-engine": "the engine's own rules (Access, Catalog) when the bridge bundles it; without it, the same rules read from its contract"
+        "way4os/w4os-engine": "the engine's own rules (Access, Catalog) when the bridge bundles it; without it, the same rules read from its contract"
     },
     "autoload": {
         "psr-4": {
