@@ -15,13 +15,17 @@ namespace W4OS\Views;
  */
 final class Notice
 {
-    /** The notice as HTML: its lines, each on its own, the commands as code. */
-    public static function html(string $text): string
+    /**
+     * The notice as HTML: its lines, each on its own, the commands as code.
+     *
+     * @param bool $continued the lines that follow a first line shown elsewhere: each may be a command
+     */
+    public static function html(string $text, bool $continued = false): string
     {
         $lines = array_values(array_filter(array_map('trim', explode("\n", $text)), static fn (string $line): bool => $line !== ''));
         $html = [];
         foreach ($lines as $position => $line) {
-            $html[] = $position > 0 && self::isCommand($line) ? '<code class="w4os-command">'.self::escape($line).'</code>' : self::escape($line);
+            $html[] = ($continued || $position > 0) && self::isCommand($line) ? '<code class="w4os-command">'.self::escape($line).'</code>' : self::escape($line);
         }
 
         return implode('<br>', $html);

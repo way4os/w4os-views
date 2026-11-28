@@ -24,4 +24,9 @@ describe('a notice of the engine', function () {
             ->and(Notice::isCommand('{command}'))->toBeFalse()
             ->and(Notice::html("opensim restart is needed.\nRestart it"))->toBe('opensim restart is needed.<br>Restart it');
     });
+
+    test('shown after its first line said elsewhere has every line as a line after the first', function () {
+        expect(Notice::html("opensim api-key create <label>\nThen give it to the site", continued: true))
+            ->toBe('<code class="w4os-command">opensim api-key create &lt;label&gt;</code><br>Then give it to the site');
+    });
 });
