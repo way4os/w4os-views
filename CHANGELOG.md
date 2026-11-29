@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- new (profile): the HTML of the page of a profile as the engine gives it: its banner, what a section holds; the tabs are the site's (ProfileHtml)
 - new (shortcodes): the shortcodes a site offers, read from the contract (Contract::shortcodesOf())
 - new (health): a line and a cell of a row of the report, as text and as HTML, by the one rule of the engine (lineText(), lineHtml(), cellHtml())
 - new (health): the notice of a dashboard, one sentence with its link (HealthReport::issues(), issuesHtml())
