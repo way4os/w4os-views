@@ -41,6 +41,22 @@ describe('the report of the health of a grid', function () {
             ->and([HealthReport::tone(1, 4), HealthReport::tone(0, 4), HealthReport::tone(0, 0)])->toBe(['failed', 'warning', 'ok']);
     });
 
+    test('says its issues in one sentence for a notice: how many, errors and warnings together, with the link to their page inside it', function () {
+        $texts = ['admin_health_issues_one' => '%1$d configuration issue detected, see %2$s.', 'admin_health_issues_other' => '%1$d configuration issues detected, see %2$s.', 'admin_health_link' => 'Diagnostics <page>'];
+        $t = fn (string $key, array $vars = []) => isset($texts[$key]) ? vsprintf($texts[$key], $vars) : $key;
+
+        expect(HealthReport::issues(4, 2, $t))->toBe('6 configuration issues detected, see Diagnostics <page>.')
+            ->and(HealthReport::issues(1, 0, $t))->toBe('1 configuration issue detected, see Diagnostics <page>.')
+            ->and(HealthReport::issues(0, 1, $t))->toBe('1 configuration issue detected, see Diagnostics <page>.')
+            // Nothing to say without one
+            ->and(HealthReport::issues(0, 0, $t))->toBe('')
+            // As HTML: the sentence as text, its link a link, with the class a bridge gives it
+            ->and(HealthReport::issuesHtml(4, 2, $t, '/w4os/health?a=1&b=2', 'alert-link'))
+            ->toBe('6 configuration issues detected, see <a class="alert-link" href="/w4os/health?a=1&amp;b=2">Diagnostics &lt;page&gt;</a>.')
+            ->and(HealthReport::issuesHtml(1, 0, $t, '/health'))->toBe('1 configuration issue detected, see <a href="/health">Diagnostics &lt;page&gt;</a>.')
+            ->and(HealthReport::issuesHtml(0, 0, $t, '/health'))->toBe('');
+    });
+
     test('titles a group as the engine names it, its values put in; what the group had for an engine of before or a text the site has not', function () use ($health, $t) {
         expect(HealthReport::title($health['groups'][0], $t))->toBe('LoginService settings, Robust.HG.ini')
             ->and(HealthReport::title($health['groups'][1], $t))->toBe('PHP')

@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- new (health): the notice of a dashboard, one sentence with its link (HealthReport::issues(), issuesHtml())
 - new (settings): a page of settings says what it is in one sentence (intro of settingsOf()), apart from the points of its help
 - new (health): the report of the health read for whoever shows it: its counts, their summary, the title of a group, its first problems (HealthReport)
 - update (admin): the pages of the admin have children, no tabs; a part is found by the path of its page (AdminMenu::where(), at())

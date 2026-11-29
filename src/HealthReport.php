@@ -70,6 +70,36 @@ final class HealthReport
         return $parts === [] ? $t('admin_health_none', []) : implode(', ', $parts);
     }
 
+    /**
+     * The notice of a dashboard, one sentence: how many issues the report has, its errors and its warnings together, and the
+     * name of the page that has each of them ("6 configuration issues detected, see Diagnostics page."); nothing without one.
+     *
+     * @param \Closure(string $key, list<scalar> $vars=): string $t
+     * @param ?string $page what the sentence names the page by, the text of its link when not given
+     */
+    public static function issues(int $errors, int $warnings, \Closure $t, ?string $page = null): string
+    {
+        $count = $errors + $warnings;
+
+        return $count < 1 ? '' : $t($count === 1 ? 'admin_health_issues_one' : 'admin_health_issues_other', [$count, $page ?? $t('admin_health_link', [])]);
+    }
+
+    /**
+     * The same sentence as HTML, the name of the page a link to it.
+     *
+     * @param \Closure(string $key, list<scalar> $vars=): string $t
+     * @param string $url the address of the page of the health
+     * @param string $class the class of the link, when the bridge has one for a link in a notice
+     */
+    public static function issuesHtml(int $errors, int $warnings, \Closure $t, string $url, string $class = ''): string
+    {
+        // Where the link goes, kept through the escaping of the sentence
+        $mark = "\x00link\x00";
+        $link = '<a'.($class === '' ? '' : ' class="'.htmlspecialchars($class).'"').' href="'.htmlspecialchars($url).'">'.htmlspecialchars($t('admin_health_link', [])).'</a>';
+
+        return str_replace($mark, $link, htmlspecialchars(self::issues($errors, $warnings, $t, $mark)));
+    }
+
     /** The tone of what a report or a group counts: failed with an error, warning with warnings only, ok without a problem. */
     public static function tone(int $errors, int $warnings): string
     {
