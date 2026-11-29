@@ -57,6 +57,34 @@ describe('the report of the health of a grid', function () {
             ->and(HealthReport::issuesHtml(0, 0, $t, '/health'))->toBe('');
     });
 
+    test('says a line of a cell by one rule, the engine\'s: its text of the catalog with its values, else its text; what it is about before it', function () {
+        $texts = ['yes' => 'Oui', 'admin_health_set' => 'Défini', 'health_not_found' => 'Introuvable (%d)', 'health_unset' => 'Non défini'];
+        $t = fn (string $key, array $vars = []) => isset($texts[$key]) ? vsprintf($texts[$key], $vars) : $key;
+
+        expect(HealthReport::lineText(['text' => '404 Not Found'], $t))->toBe('404 Not Found')
+            ->and(HealthReport::lineText(['text' => '404 Not Found', 'key' => 'health_not_found', 'params' => [404]], $t))->toBe('Introuvable (404)')
+            // A text the site has not: the English it came with
+            ->and(HealthReport::lineText(['text' => 'as the grid says', 'key' => 'health_unknown_here', 'params' => []], $t))->toBe('as the grid says')
+            ->and(HealthReport::lineText(['label' => 'admin_health_set', 'key' => 'yes'], $t))->toBe('Défini: Oui')
+            ->and(HealthReport::lineText([], $t))->toBe('');
+    });
+
+    test('draws a line and a cell as HTML, the same marks for every bridge: a link, what is written as it is, a mark, what says more', function () use ($t) {
+        $say = fn (string $key, array $vars = []) => $key === 'health_unset' ? 'Not <set>' : $t($key, $vars);
+
+        expect(HealthReport::lineHtml(['text' => 'https://example.org/a.b?x=1&y=2', 'url' => 'https://example.org/a?x=1&y=2'], $say))
+            ->toBe('<a href="https://example.org/a?x=1&amp;y=2" target="_blank" rel="noopener">https:/<wbr>/<wbr>example.<wbr>org/<wbr>a.<wbr>b?x=1&amp;y=2</a>')
+            ->and(HealthReport::lineHtml(['text' => 'DestinationGuide', 'code' => true], $say))->toBe('<code>DestinationGuide</code>')
+            // Lines of a file: kept as lines
+            ->and(HealthReport::lineHtml(['text' => "[A]\n  b = <c>", 'code' => true], $say))->toBe('<pre class="w4os-health-code"><code>[A]'."\n".'  b = &lt;c&gt;</code></pre>')
+            ->and(HealthReport::lineHtml(['text' => 'Web search', 'tag' => true], $say))->toBe('<span class="w4os-health-tag">Web search</span>')
+            ->and(HealthReport::lineHtml(['key' => 'health_unset', 'secondary' => true], $say))->toBe('<span class="w4os-health-secondary">Not &lt;set&gt;</span>')
+            // A cell: a line each, the marks beside the line before them
+            ->and(HealthReport::cellHtml([['text' => 'welcome', 'code' => true], ['text' => 'Web search', 'tag' => true], ['key' => 'health_unset', 'secondary' => true]], $say))
+            ->toBe('<div class="w4os-health-line"><code>welcome</code> <span class="w4os-health-tag">Web search</span></div><div class="w4os-health-line"><span class="w4os-health-secondary">Not &lt;set&gt;</span></div>')
+            ->and(HealthReport::cellHtml([], $say))->toBe('');
+    });
+
     test('titles a group as the engine names it, its values put in; what the group had for an engine of before or a text the site has not', function () use ($health, $t) {
         expect(HealthReport::title($health['groups'][0], $t))->toBe('LoginService settings, Robust.HG.ini')
             ->and(HealthReport::title($health['groups'][1], $t))->toBe('PHP')

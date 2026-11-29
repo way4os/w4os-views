@@ -71,6 +71,67 @@ final class HealthReport
     }
 
     /**
+     * A line of a cell of a row (`cells` of a row of the report, as the engine says what it shows) as text: its text of the
+     * catalog with its values, else its text as it is (the English it came with, for a text the site has not); what it is
+     * about before it ("Set: Yes"). The one rule every client says a line by.
+     *
+     * @param array<string,mixed> $line
+     * @param \Closure(string $key, list<scalar> $vars=): string $t
+     */
+    public static function lineText(array $line, \Closure $t): string
+    {
+        $text = (string) ($line['text'] ?? '');
+        if (isset($line['key'])) {
+            $said = $t((string) $line['key'], array_values((array) ($line['params'] ?? [])));
+            $text = $said === (string) $line['key'] && isset($line['text']) ? $text : $said;
+        }
+
+        return isset($line['label']) ? $t((string) $line['label'], []).': '.$text : $text;
+    }
+
+    /**
+     * The same line as HTML: a link (`url`, an address broken after its / and its . only), what is written as it is (`code`:
+     * lines of a file kept as lines), a mark beside a name (`tag`), what says more on the line before (`secondary`). Classes
+     * only, no colours: the bridge styles them.
+     *
+     * @param array<string,mixed> $line
+     * @param \Closure(string $key, list<scalar> $vars=): string $t
+     */
+    public static function lineHtml(array $line, \Closure $t): string
+    {
+        $text = htmlspecialchars(self::lineText($line, $t));
+        if (isset($line['url'])) {
+            $text = '<a href="'.htmlspecialchars((string) $line['url']).'" target="_blank" rel="noopener">'.str_replace(['/', '.'], ['/<wbr>', '.<wbr>'], $text).'</a>';
+        } elseif ($line['code'] ?? false) {
+            $text = str_contains($text, "\n") ? '<pre class="w4os-health-code"><code>'.$text.'</code></pre>' : '<code>'.$text.'</code>';
+        }
+        ($line['tag'] ?? false) && $text = '<span class="w4os-health-tag">'.$text.'</span>';
+
+        return ($line['secondary'] ?? false) ? '<span class="w4os-health-secondary">'.$text.'</span>' : $text;
+    }
+
+    /**
+     * A cell as HTML: each of its lines on a line of its own, a mark beside the line before it.
+     *
+     * @param list<array<string,mixed>> $lines
+     * @param \Closure(string $key, list<scalar> $vars=): string $t
+     */
+    public static function cellHtml(array $lines, \Closure $t): string
+    {
+        $html = [];
+        foreach ($lines as $line) {
+            $said = self::lineHtml((array) $line, $t);
+            if (($line['tag'] ?? false) && $html !== []) {
+                $html[count($html) - 1] .= ' '.$said;
+            } else {
+                $html[] = $said;
+            }
+        }
+
+        return implode('', array_map(fn (string $line) => '<div class="w4os-health-line">'.$line.'</div>', $html));
+    }
+
+    /**
      * The notice of a dashboard, one sentence: how many issues the report has, its errors and its warnings together, and the
      * name of the page that has each of them ("6 configuration issues detected, see Diagnostics page."); nothing without one.
      *
