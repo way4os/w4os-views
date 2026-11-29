@@ -23,7 +23,10 @@ describe('a list of the contract', function () {
         $contract = new Contract(contract());
 
         expect($contract->listOf('posts')['texts'])->toBe(['title' => 'flux_title', 'menu' => 'flux_menu', 'placeholder' => 'flux_search', 'empty' => 'flux_empty', 'count' => 'posts_count'])
-            ->and($contract->listOf('simulators')['texts'])->toBe([]);
+            // The name of the page of one of its items, with the other names of the list
+            ->and($contract->listOf('avatars')['texts']['item'])->toBe('profile_title')
+            ->and($contract->listOf('regions')['texts']['item'])->toBe('column_region')
+            ->and($contract->listOf('simulators')['texts'])->toBe(['item' => 'group_simulator']);
     });
 
     test('a filter keeps its format, its several values, its dynamic values and their descriptions', function () {
