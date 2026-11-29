@@ -20,4 +20,29 @@ describe('the changes of a posted form', function () {
 
         expect($view->changes(['tags' => ['x', 'y']]))->toBe(['tags' => ['x', 'y']]);
     });
+
+    test('take the address of a page for people by the way chosen: a page of the site, the helpers and a path, a custom URL; the same way and address is no change', function () {
+        $field = ['name' => 'webProfileUrl', 'type' => 'web-address', 'ways' => ['page' => 'web_address_page', 'helpers' => 'web_address_helpers', 'url' => 'web_address_url'],
+            'helpersPath' => 'profile', 'suffix' => '[AGENT_NAME]', 'access' => ['edit' => ['manager'], 'level' => 200]];
+        $view = FormView::of(['fields' => [$field]], ['webProfileUrl' => ['way' => 'helpers', 'url' => 'https://example.org/helpers/profile', 'path' => 'profile']], null, true, 200);
+        $none = FormView::of(['fields' => [$field]], ['webProfileUrl' => ['way' => '', 'url' => '', 'path' => 'profile']], null, true, 200);
+
+        // What the form is filled with: the value as the engine gives it
+        expect($view->values['webProfileUrl'])->toBe(['way' => 'helpers', 'url' => 'https://example.org/helpers/profile', 'path' => 'profile'])
+            // The form posts every input of the field: the ones of the way chosen count
+            ->and($view->changes(['webProfileUrl' => ['way' => 'helpers', 'path' => 'profile', 'url' => 'https://other.example.org/x', 'page' => 'https://example.org/people']]))->toBe([])
+            ->and($view->changes(['webProfileUrl' => ['way' => 'helpers', 'path' => '/who/']]))->toBe(['webProfileUrl' => ['way' => 'helpers', 'path' => 'who']])
+            // Its path left empty: the one the helpers have for the page
+            ->and($view->changes(['webProfileUrl' => ['way' => 'helpers', 'path' => '']]))->toBe([])
+            // A page of the site: the address of the one chosen
+            ->and($view->changes(['webProfileUrl' => ['way' => 'page', 'page' => 'https://example.org/people', 'url' => 'https://other.example.org/x', 'path' => 'profile']]))
+                ->toBe(['webProfileUrl' => ['way' => 'page', 'url' => 'https://example.org/people']])
+            ->and($view->changes(['webProfileUrl' => ['way' => 'url', 'url' => ' https://other.example.org/profile.php?avatar= ']]))->toBe(['webProfileUrl' => ['way' => 'url', 'url' => 'https://other.example.org/profile.php?avatar=']])
+            // No way chosen, or a custom URL left empty: no address
+            ->and($view->changes(['webProfileUrl' => ['way' => 'url', 'url' => '']]))->toBe(['webProfileUrl' => ['way' => 'url', 'url' => '']])
+            ->and($none->changes(['webProfileUrl' => ['way' => '', 'path' => 'profile']]))->toBe([])
+            ->and($none->changes(['webProfileUrl' => ['way' => 'url', 'url' => '']]))->toBe([])
+            ->and($none->changes([]))->toBe([])
+            ->and($none->changes(['webProfileUrl' => ['way' => 'helpers', 'path' => 'profile']]))->toBe(['webProfileUrl' => ['way' => 'helpers', 'path' => 'profile']]);
+    });
 });

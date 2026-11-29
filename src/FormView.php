@@ -127,6 +127,12 @@ final readonly class FormView
                 $value === (string) ($before ?? '') || ($value === '' && $before === null) || $changes[$name] = $value;
                 continue;
             }
+            // The address of a page for people: the way chosen and what it takes; the same way and address is no change
+            if (($field['type'] ?? '') === 'web-address') {
+                $value = self::webAddress($field, $posted[$name] ?? null);
+                $value === self::webAddress($field, $before) || $changes[$name] = $value;
+                continue;
+            }
             // A field of several values (the avatars of a list): a list of strings, the same in any order; addresses in the order given
             if (! in_array($field['type'] ?? '', ['checkboxes', 'boolean'], true) && (! empty($field['multiple']) || is_array($posted[$name] ?? null))) {
                 $value = self::listOf($posted[$name] ?? []);
@@ -182,6 +188,28 @@ final readonly class FormView
         }
 
         return $parts;
+    }
+
+    /**
+     * The address of a page for people (a field `web-address`) as its way gives it: the helpers and a `path` under their base
+     * (theirs for the page when it is left empty), a page of the site or another server and its `url` (the address of the page
+     * chosen, posted as `page`); no way, or a plain address, is the address of another server, empty for none.
+     *
+     * @param array<string,mixed> $field
+     * @return array{way: string, url?: string, path?: string}
+     */
+    private static function webAddress(array $field, mixed $given): array
+    {
+        $given = is_array($given) ? $given : ['way' => 'url', 'url' => (string) ($given ?? '')];
+        $way = (string) ($given['way'] ?? '');
+        if ($way === 'helpers') {
+            return ['way' => 'helpers', 'path' => trim((string) ($given['path'] ?? ''), "/ \t") ?: (string) ($field['helpersPath'] ?? '')];
+        }
+        if ($way === 'page') {
+            return ['way' => 'page', 'url' => trim((string) ($given['page'] ?? $given['url'] ?? ''))];
+        }
+
+        return ['way' => 'url', 'url' => $way === 'url' ? trim((string) ($given['url'] ?? '')) : ''];
     }
 
     /**
