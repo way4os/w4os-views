@@ -7,7 +7,7 @@ describe('the admin of a site', function () {
     test('is read from the contract: its pages in their order, each with what it shows', function () {
         $admin = (new Contract(contract()))->adminOf();
 
-        expect(array_column($admin['pages'], 'name'))->toBe(['dashboard', 'grid', 'connection', 'simulators', 'regions', 'avatars', 'services', 'site', 'health'])
+        expect(array_column($admin['pages'], 'name'))->toBe(['dashboard', 'grid', 'simulators', 'regions', 'avatars', 'services', 'site', 'health'])
             ->and(array_diff_key($admin['pages'][0], ['parts' => 1]))->toBe(['name' => 'dashboard', 'label' => 'dashboard_title'])
             // The dashboard with what it shows, as the engine says it: its notices, its cards
             ->and(array_keys($admin['pages'][0]['parts'][0]))->toBe(['kind', 'notices', 'cards'])
@@ -56,10 +56,10 @@ describe('the admin of a site', function () {
             // Everything seen: the tree as it is
             ->and(AdminMenu::of($pages, static fn (array $part): bool => true))->toBe($pages)
             // A page that keeps a part of several keeps only that one
-            ->and($settings['connection'])->toBe(['name' => 'connection', 'label' => 'admin_connection', 'parts' => [['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]]])
+            ->and($settings['grid']['children'])->toBe([['name' => 'connection', 'label' => 'admin_connection', 'parts' => [['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]]]])
             // A page with nothing of its own left keeps its children: a heading over them
             ->and($settings['regions'])->toBe(['name' => 'regions', 'label' => 'regions_title', 'children' => [['name' => 'map', 'label' => 'settings_menu_map', 'parts' => [['kind' => 'settings', 'group' => 'map']]]]])
-            ->and(array_keys($settings))->toBe(['grid', 'connection', 'regions', 'avatars', 'services']);
+            ->and(array_keys($settings))->toBe(['grid', 'regions', 'avatars', 'services']);
     });
 
     test('finds the page a part is shown on, by its path, and the parts of a path', function () {
@@ -68,7 +68,7 @@ describe('the admin of a site', function () {
         expect(AdminMenu::where($pages, ['kind' => 'settings', 'group' => 'map']))->toBe('regions/map')
             ->and(AdminMenu::where($pages, ['kind' => 'list', 'type' => 'simulators']))->toBe('simulators')
             ->and(AdminMenu::where($pages, ['kind' => 'settings', 'group' => 'search']))->toBe('services/search')
-            ->and(AdminMenu::where($pages, ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]))->toBe('connection')
+            ->and(AdminMenu::where($pages, ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]))->toBe('grid/connection')
             ->and(AdminMenu::where($pages, ['kind' => 'settings', 'group' => 'grid', 'sections' => ['avatars']]))->toBe('avatars/settings')
             ->and(AdminMenu::where($pages, ['kind' => 'site', 'section' => 'helpers']))->toBe('services/helpers')
             ->and(AdminMenu::where($pages, ['kind' => 'list', 'type' => 'nothing']))->toBeNull()
