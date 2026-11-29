@@ -102,6 +102,17 @@ describe('what a form of the account says once its operation answered', function
             ->and(AccountForm::outcome(AccountForm::of($contract, 'confirm'), $avatar))->toMatchArray(['outcome' => 'done', 'key' => 'confirmed', 'params' => ['Ada Love']]);
     });
 
+    test('never tells its visitor the problems the form keeps quiet: a forgotten password for a name nobody has says the same as for a known one', function () {
+        $contract = new Contract(contract());
+        $forgot = AccountForm::of($contract, 'forgot');
+
+        expect(AccountForm::quiet($forgot, 'not-found'))->toBeTrue()
+            ->and(AccountForm::quiet($forgot, 'internal-error'))->toBeFalse()
+            ->and(AccountForm::quiet(AccountForm::of($contract, 'resend'), 'not-found'))->toBeFalse()
+            ->and(AccountForm::outcome($forgot, [], false)['key'])->toBe('forgot_test')
+            ->and(AccountForm::outcome($forgot, [])['key'])->toBe('forgot_sent');
+    });
+
     test('with what the engine says it did, in its own words, but for the link of a test site', function () use ($avatar) {
         $contract = new Contract(contract());
         $notice = ['code' => 'mail-sent-if-known', 'detail' => 'If an avatar has it, a mail is on its way.'];

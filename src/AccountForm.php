@@ -133,6 +133,18 @@ final class AccountForm
     }
 
     /**
+     * Whether a problem of the operation of a form is one its visitor is never told (`quiet` of the form, the codes: a forgotten
+     * password asked for a name nobody has): the site then says what the form says when the operation is done, outcome() of no
+     * answer.
+     *
+     * @param array<string,mixed> $form
+     */
+    public static function quiet(array $form, string $code): bool
+    {
+        return in_array($code, (array) ($form['quiet'] ?? []), true);
+    }
+
+    /**
      * What a form says once its operation answered: which of its outcomes it is (`done` of the form: `made`, `confirm`,
      * `notSent`, `test`, `sent`, `done`), the key of its text, what the text names (`params`: the name of the avatar first for a
      * form that makes one, the link on a test site), which of them is a link to show as one (`link`, its place), how it went

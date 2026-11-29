@@ -317,6 +317,7 @@ final class Contract
             'sends' => (array) ($x['sends'] ?? []),
             'done' => (array) ($x['done'] ?? []),
             'failed' => isset($x['failed']) ? (string) $x['failed'] : null,
+            'quiet' => array_values(array_map('strval', (array) ($x['quiet'] ?? []))),
             'resend' => is_array($x['resend'] ?? null) ? $this->accountForm($name.'.resend', $x['resend']) : null,
             // A visitor fills it for themselves: nothing to read, no level to change it
             'read' => null,

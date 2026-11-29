@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- new (account): the problems a form never tells its visitor (AccountForm::quiet())
 - new (form): a form its visitor fills for themselves, every field theirs (FormView::filled())
 - new (lists): the query of a list page, from its address and what the list allows, for every bridge (Lists)
 - new (form): the address of a page for people, changed by the way chosen (web-address)
