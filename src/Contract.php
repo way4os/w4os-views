@@ -277,6 +277,25 @@ final class Contract
     }
 
     /**
+     * The shortcodes a site offers, as the contract says them (`x-shortcodes`): each its `name`, the `block` of the helpers or the
+     * `value` it shows, its `title` and `description` (keys of the catalog), its `parameters` and its `aliases`. An engine that
+     * does not say them yet: its own (Api\Shortcodes::document()); none: no shortcode. A bridge registers each one, and its
+     * aliases, its own way; what is written in one becomes the arguments of its block by
+     * `\W4OS\Engine\Api\Shortcodes::argumentsOf($shortcode, $written)`.
+     *
+     * @return list<array<string,mixed>>
+     */
+    public function shortcodesOf(): array
+    {
+        $said = $this->document['x-shortcodes'] ?? (class_exists(\W4OS\Engine\Api\Shortcodes::class) ? \W4OS\Engine\Api\Shortcodes::document() : []);
+
+        return array_values(array_map(
+            fn (array $shortcode) => $shortcode + ['aliases' => [], 'parameters' => [], 'title' => '', 'description' => '', 'preview' => null],
+            array_filter(is_array($said) ? $said : [], fn ($shortcode) => is_array($shortcode) && isset($shortcode['name']) && (isset($shortcode['block']) || isset($shortcode['value'])))
+        ));
+    }
+
+    /**
      * The admin of a site, as the contract says it (`x-admin`): `pages`, the pages of its menu in their order (AdminMenu), and
      * `site`, the form of the settings the site has of its own (siteFormOf()). An engine that does not say it yet: its own
      * (Api\Admin::document()); none: no page.

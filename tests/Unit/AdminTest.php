@@ -3,6 +3,21 @@
 use W4OS\Views\AdminMenu;
 use W4OS\Views\Contract;
 
+describe('the shortcodes of a site', function () {
+    test('are read from the contract: each its name, its block or its value, its parameters and its other names', function () {
+        $shortcodes = (new Contract(contract()))->shortcodesOf();
+        $byName = array_column($shortcodes, null, 'name');
+
+        expect(array_column($shortcodes, 'name'))->toContain('grid-info', 'avatar-profile', 'popular-places', 'login-uri')
+            ->and($byName['avatar-profile'])->toMatchArray(['block' => 'profile', 'aliases' => ['w4os_profile', 'gridprofile'], 'description' => 'block_profile_help'])
+            // Every one has the same keys, whatever it says
+            ->and($byName['grid-name'])->toMatchArray(['value' => 'gridName', 'aliases' => [], 'parameters' => [], 'preview' => null])
+            ->and(array_column($byName['popular-places']['parameters'], 'argument', 'name'))->toBe(['max' => 'count', 'include-hypergrid' => 'include_hypergrid', 'include-landsales' => 'include_landsales'])
+            // What is not a shortcode is left out
+            ->and((new Contract(['x-shortcodes' => [['name' => 'x'], 'y', ['name' => 'z', 'block' => 'b']]]))->shortcodesOf())->toHaveCount(1);
+    });
+});
+
 describe('the admin of a site', function () {
     test('is read from the contract: its pages in their order, each with what it shows', function () {
         $admin = (new Contract(contract()))->adminOf();
