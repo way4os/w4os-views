@@ -277,6 +277,54 @@ final class Contract
     }
 
     /**
+     * A form a visitor fills for their own account, as the contract says it (`x-account`): `register`, `signIn`, `forgot`,
+     * `reset`, `confirm`; in the shape of a form of settings (settingsOf(): its fields with their values, FormView draws it), with
+     * the operation it is for (`operation`, `method`, `path`), what the site adds to what it sends (`sends`), the texts it says
+     * after (`done`) and, for `confirm`, the way to another link (`resend`, a form too). An engine that does not say them yet: its
+     * own (Api\Account::document()). Null for a form it has not.
+     *
+     * The site's part is on the fields: `confirms` (typed to check another one, never sent), `site` (about a page of the site,
+     * shown when it has it, never sent), `from` (`query`: its value comes with the address of the page).
+     *
+     * @return ?array<string,mixed>
+     */
+    public function accountOf(string $name): ?array
+    {
+        $said = $this->document['x-account'] ?? (class_exists(\W4OS\Engine\Api\Account::class) ? \W4OS\Engine\Api\Account::document() : []);
+
+        return is_array($said[$name] ?? null) ? self::accountForm($name, $said[$name]) : null;
+    }
+
+    /** @param array<string,mixed> $x a form of `x-account` */
+    private function accountForm(string $name, array $x): array
+    {
+        $fields = array_values(array_map(
+            fn ($field) => $field + ['label' => 'field_'.$field['name'], 'type' => 'text', 'group' => ''] + $this->valuesOf($field),
+            array_filter((array) ($x['fields'] ?? []), fn ($field) => is_array($field) && isset($field['name']))
+        ));
+
+        return [
+            'group' => $name,
+            'operation' => (string) ($x['operation'] ?? ''),
+            'method' => (string) ($x['method'] ?? 'POST'),
+            'path' => (string) ($x['path'] ?? ''),
+            'title' => (string) ($x['title'] ?? ''),
+            'intro' => null,
+            'description' => array_values(array_map('strval', (array) ($x['description'] ?? []))),
+            'fields' => $fields,
+            'groups' => [],
+            'submit' => (string) ($x['submit'] ?? 'action_save'),
+            'sends' => (array) ($x['sends'] ?? []),
+            'done' => (array) ($x['done'] ?? []),
+            'failed' => isset($x['failed']) ? (string) $x['failed'] : null,
+            'resend' => is_array($x['resend'] ?? null) ? $this->accountForm($name.'.resend', $x['resend']) : null,
+            // A visitor fills it for themselves: nothing to read, no level to change it
+            'read' => null,
+            'change' => null,
+        ];
+    }
+
+    /**
      * The shortcodes a site offers, as the contract says them (`x-shortcodes`): each its `name`, the `block` of the helpers or the
      * `value` it shows, its `title` and `description` (keys of the catalog), its `parameters` and its `aliases`. An engine that
      * does not say them yet: its own (Api\Shortcodes::document()); none: no shortcode. A bridge registers each one, and its

@@ -3,6 +3,29 @@
 use W4OS\Views\AdminMenu;
 use W4OS\Views\Contract;
 
+describe('the forms of an account', function () {
+    test('are read from the contract, each as a form to draw: its fields, its button, the operation it is for, what the site adds and says after', function () {
+        $contract = new Contract(contract());
+        $register = $contract->accountOf('register');
+        $fields = array_column($register['fields'], null, 'name');
+
+        expect($register)->toMatchArray(['group' => 'register', 'operation' => 'createAvatar', 'method' => 'POST', 'path' => '/grids/{grid}/avatars', 'title' => 'register_title', 'submit' => 'register_button'])
+            ->and(array_keys($fields))->toBe(['firstName', 'lastName', 'email', 'password', 'passwordConfirm', 'model', 'terms'])
+            // The site's part, said on the field
+            ->and($fields['passwordConfirm']['confirms'])->toBe('password')
+            ->and($fields['terms']['site'])->toBe('terms')
+            ->and($register['sends'])->toBe(['confirmEmail' => true, 'link' => ['form' => 'confirm']])
+            ->and($register['done']['confirm'])->toBe('registered_confirm')
+            ->and(array_column($contract->accountOf('reset')['fields'], 'from', 'name'))->toBe(['token' => 'query'])
+            ->and($contract->accountOf('signIn')['failed'])->toBe('sign_in_failed')
+            // The confirmation has the way to another link, a form too
+            ->and($contract->accountOf('confirm')['resend'])->toMatchArray(['operation' => 'requestEmailConfirmation', 'submit' => 'resend_button'])
+            ->and($contract->accountOf('nothing'))->toBeNull()
+            // A view draws it as any form
+            ->and(W4OS\Views\FormView::of($register, [], null, false, 0)->changeable)->toBeBool();
+    });
+});
+
 describe('the shortcodes of a site', function () {
     test('are read from the contract: each its name, its block or its value, its parameters and its other names', function () {
         $shortcodes = (new Contract(contract()))->shortcodesOf();
