@@ -30,3 +30,28 @@ describe('a notice of the engine', function () {
             ->toBe('<code class="w4os-command">opensim api-key create &lt;label&gt;</code><br>Then give it to the site');
     });
 });
+
+describe('the notices of every page of an admin', function () {
+    test('are read from the answer of the operation the admin names: each its level, its kind, and the notice to say', function () {
+        $notice = ['kind' => 'restart', 'level' => 'warning', 'code' => 'grid-info-differs', 'params' => ['settings' => 'gridname', 'restart' => 'opensim restart demo'],
+            'detail' => "The grid does not say what its config says: gridname.\nRestart it to apply the config.\nopensim restart demo"];
+        $document = ['data' => [['type' => 'notices', 'id' => 'grid-info-differs', 'attributes' => $notice], ['type' => 'notices', 'id' => 'x', 'attributes' => ['code' => 'other', 'level' => 'loud']], ['type' => 'notices', 'id' => 'y']]];
+
+        expect(W4OS\Views\Notice::listed($document))->toBe([
+            ['level' => 'warning', 'kind' => 'restart', 'code' => 'grid-info-differs', 'params' => $notice['params'], 'detail' => $notice['detail']],
+            // A level that is none: a warning; nothing to say: left out
+            ['level' => 'warning', 'kind' => '', 'code' => 'other', 'params' => [], 'detail' => ''],
+        ])
+            ->and(W4OS\Views\Notice::listed([]))->toBe([])
+            // Its command is shown as one
+            ->and(W4OS\Views\Notice::html($notice['detail']))->toContain('<code class="w4os-command">opensim restart demo</code>');
+    });
+
+    test('are asked where the admin says: an operation of the grid, as a client of the engine takes its path', function () {
+        $with = new W4OS\Views\Contract(['x-admin' => ['pages' => [], 'notices' => ['operation' => 'listNotices', 'method' => 'GET', 'path' => '/grids/{grid}/notices']]]);
+        $without = new W4OS\Views\Contract(['x-admin' => ['pages' => []]]);
+
+        expect($with->adminOf()['notices'])->toBe(['operation' => 'listNotices', 'method' => 'GET', 'path' => '/notices'])
+            ->and($without->adminOf()['notices'])->toBeNull();
+    });
+});

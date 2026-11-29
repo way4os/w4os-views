@@ -15,6 +15,37 @@ namespace W4OS\Views;
  */
 final class Notice
 {
+    /** The levels of a notice, as a site shows them. */
+    public const LEVELS = ['info', 'warning', 'error'];
+
+    /**
+     * The notices an answer of the engine lists (the ones every page of an admin shows, Contract::adminOf()['notices']): each
+     * its `level` (warning for one that says none of LEVELS), its `kind` (`restart`: an instance must restart), and the notice
+     * itself for the bridge to say in its language (`code`, `params`, `detail`, the English text).
+     *
+     * @param array<string,mixed> $document
+     * @return list<array{level: string, kind: string, code: string, params: array<string,scalar>, detail: string}>
+     */
+    public static function listed(array $document): array
+    {
+        $notices = [];
+        foreach ((array) ($document['data'] ?? []) as $item) {
+            $said = (array) ($item['attributes'] ?? []);
+            if (! isset($said['code'])) {
+                continue;
+            }
+            $notices[] = [
+                'level' => in_array($said['level'] ?? '', self::LEVELS, true) ? (string) $said['level'] : 'warning',
+                'kind' => (string) ($said['kind'] ?? ''),
+                'code' => (string) $said['code'],
+                'params' => (array) ($said['params'] ?? []),
+                'detail' => (string) ($said['detail'] ?? ''),
+            ];
+        }
+
+        return $notices;
+    }
+
     /**
      * The notice as HTML: its lines, each on its own, the commands as code.
      *

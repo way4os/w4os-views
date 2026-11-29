@@ -346,17 +346,25 @@ final class Contract
 
     /**
      * The admin of a site, as the contract says it (`x-admin`): `pages`, the pages of its menu in their order (AdminMenu), and
-     * `site`, the form of the settings the site has of its own (siteFormOf()). An engine that does not say it yet: its own
-     * (Api\Admin::document()); none: no page.
+     * `site`, the form of the settings the site has of its own (siteFormOf()), and `notices`, the operation that gives what every
+     * page of the admin shows in the place the site has for its notices (its `method`, its `path` under the grid, as a client of
+     * the engine takes it; Notice::listed() reads its answer), null for an engine that has none. An engine that does not say the
+     * admin yet: its own (Api\Admin::document()); none: no page.
      *
-     * @return array{pages: list<array<string,mixed>>, site: ?array<string,mixed>}
+     * @return array{pages: list<array<string,mixed>>, site: ?array<string,mixed>, notices: ?array{operation: string, method: string, path: string}}
      */
     public function adminOf(): array
     {
         $admin = $this->document['x-admin'] ?? (class_exists(\W4OS\Engine\Api\Admin::class) ? \W4OS\Engine\Api\Admin::document() : []);
         $pages = is_array($admin['pages'] ?? null) ? array_values(array_filter($admin['pages'], fn ($page) => is_array($page) && isset($page['name'], $page['label']))) : [];
 
-        return ['pages' => $pages, 'site' => is_array($admin['site'] ?? null) ? $admin['site'] : null];
+        $notices = is_array($admin['notices'] ?? null) && isset($admin['notices']['path']) ? [
+            'operation' => (string) ($admin['notices']['operation'] ?? ''),
+            'method' => (string) ($admin['notices']['method'] ?? 'GET'),
+            'path' => (string) preg_replace('#^/grids/\{grid\}#', '', (string) $admin['notices']['path']),
+        ] : null;
+
+        return ['pages' => $pages, 'site' => is_array($admin['site'] ?? null) ? $admin['site'] : null, 'notices' => $notices];
     }
 
     /**
