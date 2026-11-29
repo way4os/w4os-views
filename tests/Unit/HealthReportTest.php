@@ -34,6 +34,10 @@ describe('the report of the health of a grid', function () {
             ->and(HealthReport::summary(1, 0, $t))->toBe('1 error')
             ->and(HealthReport::summary(0, 3, $t))->toBe('3 warnings')
             ->and(HealthReport::summary(0, 0, $t))->toBe('No problem')
+            // The number by type, a text each, for a notice that lists them
+            ->and(HealthReport::byType(2, 1, $t))->toBe(['2 errors', '1 warning'])
+            ->and(HealthReport::byType(0, 1, $t))->toBe(['1 warning'])
+            ->and(HealthReport::byType(0, 0, $t))->toBe([])
             ->and([HealthReport::tone(1, 4), HealthReport::tone(0, 4), HealthReport::tone(0, 0)])->toBe(['failed', 'warning', 'ok']);
     });
 

@@ -59,7 +59,9 @@ describe('the admin of a site', function () {
             ->and($settings['grid']['children'])->toBe([['name' => 'connection', 'label' => 'admin_connection', 'parts' => [['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]]]])
             // A page with nothing of its own left keeps its children: a heading over them
             ->and($settings['regions'])->toBe(['name' => 'regions', 'label' => 'regions_title', 'children' => [['name' => 'map', 'label' => 'settings_menu_map', 'parts' => [['kind' => 'settings', 'group' => 'map']]]]])
-            ->and(array_keys($settings))->toBe(['grid', 'regions', 'avatars', 'services']);
+            // The site keeps what it has of settings: how the teleport links are written
+            ->and(array_keys($settings))->toBe(['grid', 'regions', 'avatars', 'services', 'site'])
+            ->and(array_column($settings['site']['children'], 'name'))->toBe(['links']);
     });
 
     test('finds the page a part is shown on, by its path, and the parts of a path', function () {

@@ -43,15 +43,29 @@ final class HealthReport
     }
 
     /**
-     * "2 errors, 1 warning" (the plural of each language), or that there is no problem.
+     * How many of each type, one text a type (the plural of each language): "2 errors", "1 warning"; none of a type without one.
+     * What a notice lists: the number by type, never each problem.
+     *
+     * @param \Closure(string $key, list<scalar> $vars=): string $t
+     * @return list<string>
+     */
+    public static function byType(int $errors, int $warnings, \Closure $t): array
+    {
+        $parts = [];
+        $errors > 0 && $parts[] = $t($errors === 1 ? 'admin_health_errors_one' : 'admin_health_errors_other', [$errors]);
+        $warnings > 0 && $parts[] = $t($warnings === 1 ? 'admin_health_warnings_one' : 'admin_health_warnings_other', [$warnings]);
+
+        return $parts;
+    }
+
+    /**
+     * "2 errors, 1 warning" (byType(), on a line), or that there is no problem.
      *
      * @param \Closure(string $key, list<scalar> $vars=): string $t
      */
     public static function summary(int $errors, int $warnings, \Closure $t): string
     {
-        $parts = [];
-        $errors > 0 && $parts[] = $t($errors === 1 ? 'admin_health_errors_one' : 'admin_health_errors_other', [$errors]);
-        $warnings > 0 && $parts[] = $t($warnings === 1 ? 'admin_health_warnings_one' : 'admin_health_warnings_other', [$warnings]);
+        $parts = self::byType($errors, $warnings, $t);
 
         return $parts === [] ? $t('admin_health_none', []) : implode(', ', $parts);
     }
