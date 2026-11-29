@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- new (account): what a posted account form sends, and what it says once the engine answered, by the form of the contract (AccountForm)
 - new (account): the forms a visitor fills for their own account, read from the contract (Contract::accountOf())
 - new (profile): the HTML of the page of a profile as the engine gives it: its banner, what a section holds; the tabs are the site's (ProfileHtml)
 - new (shortcodes): the shortcodes a site offers, read from the contract (Contract::shortcodesOf())

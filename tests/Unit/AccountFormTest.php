@@ -1,0 +1,113 @@
+<?php
+
+use W4OS\Views\AccountForm;
+use W4OS\Views\Contract;
+
+describe('a form of the account of a visitor', function () {
+    test('is the one of the contract with the site\'s part done: no field about a page the site does not have, the resend by its own name', function () {
+        $contract = new Contract(contract());
+
+        expect(array_column(AccountForm::of($contract, 'register')['fields'], 'name'))->toBe(['firstName', 'lastName', 'email', 'password', 'passwordConfirm', 'model'])
+            ->and(array_column(AccountForm::of($contract, 'register', ['terms'])['fields'], 'name'))->toContain('terms')
+            ->and(AccountForm::of($contract, 'resend'))->toMatchArray(['operation' => 'requestEmailConfirmation', 'submit' => 'resend_button'])
+            ->and(AccountForm::of($contract, 'nothing'))->toBeNull();
+    });
+
+    test('says what its page takes from its address, and what to say when it is opened without it', function () {
+        $contract = new Contract(contract());
+        $reset = AccountForm::of($contract, 'reset');
+
+        expect(AccountForm::fromQuery($reset))->toBe(['token'])
+            ->and(AccountForm::fromQuery(AccountForm::of($contract, 'register')))->toBe([])
+            ->and(AccountForm::missing($reset, ['token' => '']))->toBe('reset_no_token')
+            ->and(AccountForm::missing($reset, ['token' => 't']))->toBeNull()
+            // The confirmation says nothing of its own for a page opened without its token
+            ->and(AccountForm::missing(AccountForm::of($contract, 'confirm'), []))->toBeNull();
+    });
+
+    test('is asked where its operation is: the method, the path under the grid, the type of what is sent', function () {
+        $contract = new Contract(contract());
+
+        expect(AccountForm::request(AccountForm::of($contract, 'register')))->toBe(['method' => 'POST', 'path' => '/avatars', 'type' => 'avatars'])
+            ->and(AccountForm::request(AccountForm::of($contract, 'reset')))->toBe(['method' => 'POST', 'path' => '/password-resets/complete', 'type' => 'password-resets'])
+            ->and(AccountForm::request(AccountForm::of($contract, 'resend')))->toBe(['method' => 'POST', 'path' => '/email-confirmations', 'type' => 'email-confirmations']);
+    });
+});
+
+describe('what a posted form of the account sends', function () {
+    $posted = ['firstName' => ' Ada ', 'lastName' => 'Love', 'email' => 'ada@example.org', 'password' => ' secret12 ', 'passwordConfirm' => ' secret12 ', 'model' => 'Default Ruth', 'terms' => '1'];
+    $link = fn (string $form) => "https://example.org/$form?token={token}";
+
+    test('is its fields as typed, a password untouched; never what is typed to check another one, nor what is about a page of the site', function () use ($posted, $link) {
+        $form = AccountForm::of(new Contract(contract()), 'register', ['terms']);
+        $sent = AccountForm::sent($form, $posted, ['link' => $link]);
+
+        expect($sent['refused'])->toBeNull()
+            ->and($sent['attributes'])->toBe(['firstName' => 'Ada', 'lastName' => 'Love', 'email' => 'ada@example.org', 'password' => ' secret12 ', 'model' => 'Default Ruth',
+                'confirmEmail' => true, 'link' => 'https://example.org/confirm?token={token}']);
+    });
+
+    test('has what the form says the site adds: the link a mail leads to, no mail on a test site, an avatar active at once where the site confirms no email', function () use ($posted, $link) {
+        $contract = new Contract(contract());
+        $register = AccountForm::of($contract, 'register');
+
+        expect(AccountForm::sent($register, $posted, ['link' => $link, 'sends' => false])['attributes'])->toMatchArray(['confirmEmail' => true, 'link' => 'https://example.org/confirm?token={token}', 'send' => false])
+            ->and(array_slice(AccountForm::sent($register, $posted, ['link' => $link, 'confirm' => false])['attributes'], 5))->toBe(['active' => true])
+            ->and(AccountForm::sent(AccountForm::of($contract, 'forgot'), ['name' => 'ada@example.org'], ['link' => $link])['attributes'])->toBe(['name' => 'ada@example.org', 'link' => 'https://example.org/reset?token={token}'])
+            ->and(AccountForm::sent(AccountForm::of($contract, 'resend'), ['avatar' => 'Ada Love'], ['link' => $link, 'sends' => false])['attributes'])
+                ->toBe(['avatar' => 'Ada Love', 'link' => 'https://example.org/confirm?token={token}', 'send' => false])
+            ->and(AccountForm::sent(AccountForm::of($contract, 'reset'), ['token' => 't', 'password' => 'new', 'passwordConfirm' => 'new'])['attributes'])->toBe(['token' => 't', 'password' => 'new']);
+    });
+
+    test('is refused by the site with the text the form gives: a field left empty, two passwords that differ, terms not agreed', function () use ($posted) {
+        $contract = new Contract(contract());
+        $register = AccountForm::of($contract, 'register', ['terms']);
+
+        expect(AccountForm::sent($register, ['email' => ''] + $posted))->toBe(['attributes' => [], 'refused' => ['key' => 'error_required', 'field' => 'email']])
+            ->and(AccountForm::sent($register, ['passwordConfirm' => 'other'] + $posted)['refused'])->toBe(['key' => 'error_password_match', 'field' => 'passwordConfirm'])
+            ->and(AccountForm::sent($register, ['terms' => ''] + $posted)['refused'])->toBe(['key' => 'error_terms', 'field' => 'terms', 'site' => 'terms'])
+            // A site without a terms page asks nothing of them
+            ->and(AccountForm::sent(AccountForm::of($contract, 'register'), array_diff_key($posted, ['terms' => 1]))['refused'])->toBeNull()
+            // The model is not required
+            ->and(AccountForm::sent($register, ['model' => ''] + $posted)['attributes'])->not->toHaveKey('model')
+            ->and(AccountForm::sent(AccountForm::of($contract, 'reset'), ['password' => 'new', 'passwordConfirm' => 'new'])['refused'])->toBe(['key' => 'reset_no_token', 'field' => 'token']);
+    });
+});
+
+describe('what a form of the account says once its operation answered', function () {
+    $avatar = ['data' => ['type' => 'avatars', 'id' => 'u1', 'attributes' => ['name' => 'Ada Love']]];
+
+    test('a registration: the avatar made, the mail to open, the mail that did not leave, the link shown on a test site', function () use ($avatar) {
+        $register = AccountForm::of(new Contract(contract()), 'register');
+        $given = $avatar + ['meta' => ['emailConfirmation' => 'given', 'confirmation' => ['link' => 'https://example.org/confirm?token=t']]];
+
+        expect(AccountForm::outcome($register, $avatar))->toMatchArray(['outcome' => 'made', 'key' => 'registered', 'level' => 'success', 'params' => ['Ada Love', ''], 'link' => null, 'notice' => null])
+            ->and(AccountForm::outcome($register, $avatar)['avatar'])->toBe(['name' => 'Ada Love'])
+            ->and(AccountForm::outcome($register, $avatar + ['meta' => ['emailConfirmation' => 'sent']]))->toMatchArray(['outcome' => 'confirm', 'key' => 'registered_confirm', 'level' => 'info'])
+            ->and(AccountForm::outcome($register, $avatar + ['meta' => ['emailConfirmation' => 'not sent']]))->toMatchArray(['outcome' => 'notSent', 'key' => 'registered_not_sent', 'level' => 'warning'])
+            ->and(AccountForm::outcome($register, $given, false))->toMatchArray(['outcome' => 'test', 'key' => 'registered_test', 'level' => 'info',
+                'params' => ['Ada Love', 'https://example.org/confirm?token=t'], 'link' => 1])
+            // A test site that confirms no email: the avatar is made
+            ->and(AccountForm::outcome($register, $avatar, false)['outcome'])->toBe('made');
+    });
+
+    test('the other forms: a mail on its way or the link of a test site, a password changed, an email confirmed', function () use ($avatar) {
+        $contract = new Contract(contract());
+        $token = ['data' => [['type' => 'email-confirmations', 'attributes' => ['token' => 't', 'link' => 'https://example.org/confirm?token=t']]]];
+
+        expect(AccountForm::outcome(AccountForm::of($contract, 'forgot'), ['meta' => []]))->toMatchArray(['outcome' => 'sent', 'key' => 'forgot_sent', 'level' => 'info', 'link' => null])
+            ->and(AccountForm::outcome(AccountForm::of($contract, 'forgot'), [], false))->toMatchArray(['outcome' => 'test', 'key' => 'forgot_test', 'params' => [''], 'link' => null])
+            ->and(AccountForm::outcome(AccountForm::of($contract, 'resend'), $token, false))->toMatchArray(['outcome' => 'test', 'key' => 'confirm_resent_test', 'params' => ['https://example.org/confirm?token=t'], 'link' => 0])
+            ->and(AccountForm::outcome(AccountForm::of($contract, 'reset'), $avatar))->toMatchArray(['outcome' => 'done', 'key' => 'reset_done', 'level' => 'success', 'params' => ['Ada Love']])
+            ->and(AccountForm::outcome(AccountForm::of($contract, 'confirm'), $avatar))->toMatchArray(['outcome' => 'done', 'key' => 'confirmed', 'params' => ['Ada Love']]);
+    });
+
+    test('with what the engine says it did, in its own words, but for the link of a test site', function () use ($avatar) {
+        $contract = new Contract(contract());
+        $notice = ['code' => 'mail-sent-if-known', 'detail' => 'If an avatar has it, a mail is on its way.'];
+
+        expect(AccountForm::outcome(AccountForm::of($contract, 'forgot'), ['meta' => ['notice' => $notice]])['notice'])->toBe($notice)
+            ->and(AccountForm::outcome(AccountForm::of($contract, 'forgot'), ['meta' => ['notice' => $notice]], false)['notice'])->toBeNull()
+            ->and(AccountForm::outcome(AccountForm::of($contract, 'forgot'), ['meta' => ['notice' => 'sent']])['notice'])->toBeNull();
+    });
+});
