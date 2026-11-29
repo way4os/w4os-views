@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- new (form): a form its visitor fills for themselves, every field theirs (FormView::filled())
 - new (lists): the query of a list page, from its address and what the list allows, for every bridge (Lists)
 - new (form): the address of a page for people, changed by the way chosen (web-address)
 - new (account): what a posted account form sends, and what it says once the engine answered, by the form of the contract (AccountForm)

@@ -84,6 +84,29 @@ final readonly class FormView
     }
 
     /**
+     * A form its visitor fills for themselves (a form of an account, AccountForm::of()): every field theirs to fill, whoever they
+     * are, nothing read from an item; what its page was given (the token of a link) is its values.
+     *
+     *     FormView::filled(AccountForm::of($contract, 'reset'), ['token' => $token]);
+     *
+     * @param array<string,mixed> $form
+     * @param array<string,mixed> $given what comes with the page, by field
+     */
+    public static function filled(array $form, array $given = []): self
+    {
+        $form += ['groups' => [], 'fields' => []];
+        $fields = array_values(array_filter($form['fields'], fn ($field) => empty($field['readOnly'])));
+        $values = ['id' => ''];
+        foreach ($fields as $field) {
+            if (($field['type'] ?? '') !== 'secret') {
+                $values[$field['name']] = ($field['type'] ?? '') === 'boolean' ? (bool) ($given[$field['name']] ?? false) : (string) ($given[$field['name']] ?? '');
+            }
+        }
+
+        return new self([], [], $fields, [], $fields !== [], $values, $form, $given, 0);
+    }
+
+    /**
      * What a posted form changes: the fields the viewer changes whose value is not the item's (a password only when one is typed, a
      * box left unchecked when the engine does not know the value), the ones whose condition the values posted do not meet left out.
      *

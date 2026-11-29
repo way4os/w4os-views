@@ -23,6 +23,16 @@ describe('the forms of an account', function () {
             ->and($contract->accountOf('nothing'))->toBeNull()
             // A view draws it as any form
             ->and(W4OS\Views\FormView::of($register, [], null, false, 0)->changeable)->toBeBool();
+
+        // A form its visitor fills: every field theirs, whoever they are; what the page was given is its values, never a password
+        $filled = W4OS\Views\FormView::filled($register);
+        $reset = W4OS\Views\FormView::filled($contract->accountOf('reset'), ['token' => 't']);
+
+        expect(array_column($filled->fields, 'name'))->toBe(['firstName', 'lastName', 'email', 'password', 'passwordConfirm', 'model', 'terms'])
+            ->and($filled->changeable)->toBeTrue()
+            ->and($filled->values)->toBe(['id' => '', 'firstName' => '', 'lastName' => '', 'email' => '', 'model' => '', 'terms' => false])
+            ->and($reset->values)->toBe(['id' => '', 'token' => 't'])
+            ->and(array_column($reset->fields, 'name'))->toBe(['token', 'password', 'passwordConfirm']);
     });
 });
 
