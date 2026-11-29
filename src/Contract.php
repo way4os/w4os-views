@@ -54,6 +54,10 @@ final class Contract
             'actions' => $this->withAccess((array) ($x['actions'] ?? [])),
             // The button above the list that makes an item (its form: creationOf())
             'create' => isset($x['create']['path']) ? array_map('strval', (array) $x['create']) : null,
+            // The pages of one of its items (`edit`: a manager's, from its row; `mine`: one's own, from its profile), each with who
+            // reaches it (the access of its operation)
+            'pages' => array_map(fn (array $page) => $page + ['access' => $this->access((string) ($page['method'] ?? 'PATCH'), (string) ($page['path'] ?? ''))],
+                array_filter((array) ($x['pages'] ?? []), 'is_array')),
             // Its texts, keys of the catalog: its title, its entry in a menu, its search, what it says without a row, its count,
             // the name of the page of one of its items
             'texts' => array_map('strval', array_intersect_key($x, array_flip(['title', 'menu', 'placeholder', 'empty', 'count', 'item']))),
