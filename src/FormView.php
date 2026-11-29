@@ -57,8 +57,8 @@ final readonly class FormView
         $editable = array_column(array_filter($form['fields'], fn ($field) => self::editable($field, $roles, $level)), 'name');
         $fixed = array_column(array_filter($form['fields'], fn ($field) => ! empty($field['readOnly'])), 'name');
         $reachable = fn (array $field) => self::live($field, $editable) || (self::live($field, [...$editable, ...$fixed])
-            && array_intersect(array_keys((array) $field['condition']), $editable) !== []
-            && self::met(['condition' => array_intersect_key((array) $field['condition'], array_flip($fixed))], $item));
+            && array_intersect(self::on($field), $editable) !== []
+            && self::met(['condition' => array_filter((array) $field['condition'], fn ($attribute) => in_array(self::fieldOf((string) $attribute), $fixed, true), ARRAY_FILTER_USE_KEY)], $item));
         $changed = array_values(array_filter($form['fields'], fn ($field) => self::editable($field, $roles, $level)
             && (self::visible($field, $item, $roles) || ($reachable($field) && self::visible(['condition' => []] + $field, $item, $roles)))));
         $values = ['id' => Rows::id($item)];
@@ -284,7 +284,12 @@ final readonly class FormView
     public static function met(array $field, array $values): bool
     {
         foreach ((array) ($field['condition'] ?? []) as $attribute => $expected) {
+            // The value of a field, or a part of it (`welcomePage.way`: the way an address is given in)
             $value = $values[$attribute] ?? null;
+            if ($value === null && str_contains((string) $attribute, '.')) {
+                [$name, $part] = explode('.', (string) $attribute, 2);
+                $value = is_array($values[$name] ?? null) ? ($values[$name][$part] ?? null) : null;
+            }
             // A value of several (a list) meets it with one of them
             $value = is_array($value) ? (array_values(array_intersect(array_map('strval', array_filter($value, 'is_scalar')), array_map('strval', (array) $expected)))[0] ?? null) : $value;
             // A box: checked as a form sends it ('1', 'on', 'true'), else unchecked, left out included
@@ -306,9 +311,26 @@ final readonly class FormView
      */
     public static function live(array $field, array $names): bool
     {
-        $on = array_keys((array) ($field['condition'] ?? []));
+        $on = self::on($field);
 
         return $on !== [] && array_diff($on, $names) === [];
+    }
+
+    /**
+     * The fields the condition of a field is on, by name: a condition on a part of a field (`welcomePage.way`) is on that field.
+     *
+     * @param array<string,mixed> $field
+     * @return list<string>
+     */
+    public static function on(array $field): array
+    {
+        return array_values(array_unique(array_map(fn ($attribute) => self::fieldOf((string) $attribute), array_keys((array) ($field['condition'] ?? [])))));
+    }
+
+    /** The field an attribute of a condition is of: itself, or the field it is a part of (the name before its dot). */
+    private static function fieldOf(string $attribute): string
+    {
+        return explode('.', $attribute, 2)[0];
     }
 
     /**

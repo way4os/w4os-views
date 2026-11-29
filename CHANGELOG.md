@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- new (form): a condition on a part of a field (welcomePage.way), met by that part of its value (FormView::met(), on())
 - new (lists): the name of the page of one item of a list (listOf()['texts']['item'])
 - new (admin): the form of a part of a page, its section named as the page says (Contract::partForm())
 - new (blocks): the blocks of the helpers a site shows, the copies it keeps of them, and what a failure says, for every bridge (Blocks, KeptBlocks, BlockUnavailable, Failure)

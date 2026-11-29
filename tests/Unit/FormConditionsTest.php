@@ -53,3 +53,26 @@ test('a condition on a box is met by the box as a form sends it: checked, or lef
         ->and([W4OS\Views\FormView::met($off, ['provide' => '0']), W4OS\Views\FormView::met($off, []), W4OS\Views\FormView::met($off, ['provide' => 'on'])])
         ->toBe([true, true, false]);
 });
+
+describe('a condition on a part of a field', function () {
+    test('is met by that part of its value: the way an address is given in (welcomePage.way)', function () {
+        $blocks = ['name' => 'splashBlocks', 'condition' => ['welcomePage.way' => ['helpers']]];
+
+        expect(FormView::met($blocks, ['welcomePage' => ['way' => 'helpers', 'path' => 'splash']]))->toBeTrue()
+            ->and(FormView::met($blocks, ['welcomePage' => ['way' => 'url', 'url' => 'https://example.org/splash']]))->toBeFalse()
+            // An address the grid has none of, a field that is no object, a field that is not there: not met
+            ->and(FormView::met($blocks, ['welcomePage' => ['way' => '']]))->toBeFalse()
+            ->and(FormView::met($blocks, ['welcomePage' => 'https://example.org/splash']))->toBeFalse()
+            ->and(FormView::met($blocks, []))->toBeFalse()
+            // A field whose own name has a dot is read first
+            ->and(FormView::met(['condition' => ['a.b' => ['x']]], ['a.b' => 'x', 'a' => ['b' => 'y']]))->toBeTrue();
+    });
+
+    test('is on a field of the form when the field it is a part of is one: shown or hidden as the form is changed', function () {
+        $blocks = ['name' => 'splashBlocks', 'condition' => ['welcomePage.way' => ['helpers']]];
+
+        expect(FormView::live($blocks, ['welcomePage', 'splashBlocks']))->toBeTrue()
+            ->and(FormView::live($blocks, ['splashBlocks']))->toBeFalse()
+            ->and(FormView::live(['condition' => ['match' => ['uuid']]], ['match']))->toBeTrue();
+    });
+});
