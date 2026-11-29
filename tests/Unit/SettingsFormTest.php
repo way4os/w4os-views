@@ -35,6 +35,19 @@ describe('a form of settings of a grid', function () {
             ->and((new Contract(contract()))->settingsOf('models')['groups'])->toBe([]);
     });
 
+    test('says what a page is in one sentence, apart from the points of its help; what each choice of a field is, by choice', function () {
+        $contract = new Contract(contract());
+        $offline = $contract->settingsOf('offline');
+        $module = array_column($offline['fields'], null, 'name')['offlineModule'];
+
+        expect($contract->settingsOf('guide'))->toMatchArray(['intro' => 'guide_help_feature', 'description' => ['guide_help_places']])
+            ->and($offline['intro'])->toBe('offline_intro')
+            // A page that says none
+            ->and($contract->settingsOf('models')['intro'])->toBeNull()
+            ->and($module['optionDescriptions'])->toBe(['OfflineMessageModule' => 'offline_module_help_v1', 'Offline Message Module V2' => 'offline_module_help_v2'])
+            ->and($module)->not->toHaveKey('tip');
+    });
+
     test('is none for a group the engine does not describe', function () {
         expect((new Contract(contract()))->settingsOf('nothing'))->toBeNull();
     });

@@ -178,6 +178,8 @@ final class Contract
             // Its entry in a menu, and what it says once saved
             'menu' => (string) ($x['menu'] ?? $x['title'] ?? 'settings_'.$group),
             'saved' => (string) ($x['saved'] ?? 'settings_saved'),
+            // What the page is in one sentence, for its top (null when it says none); the points of its help, for its side
+            'intro' => isset($x['intro']) ? (string) $x['intro'] : null,
             'description' => array_values(array_map('strval', (array) ($x['description'] ?? []))),
             'preview' => isset($x['preview']['path']) ? (array) $x['preview'] + ['label' => '', 'empty' => '', 'filters' => []] : null,
             'fields' => $fields,
