@@ -431,6 +431,25 @@ final class Contract
     }
 
     /**
+     * The form a part of the admin shows: the sections it names only (sections(): `sections` of a part of settings, `section` of
+     * a part of the site), its one section named as the part says (`label`) when the page gives it a name of its own: two forms
+     * may each have a section Avatars on one page.
+     *
+     * @param array<string,mixed> $form a form of settings (settingsOf(), siteFormOf())
+     * @param array<string,mixed> $part a part of a page of the admin (adminOf())
+     * @return array<string,mixed>
+     */
+    public static function partForm(array $form, array $part): array
+    {
+        $form = self::sections($form, array_map('strval', (array) ($part['sections'] ?? (isset($part['section']) ? [$part['section']] : []))));
+        if (isset($part['label']) && count((array) ($form['groups'] ?? [])) === 1) {
+            $form['groups'][0]['label'] = (string) $part['label'];
+        }
+
+        return $form;
+    }
+
+    /**
      * Who may do an operation, as the contract says (`x-access`: the lowest level on what is not one's own, whether one may on
      * one's own account); an engine that does not say it yet: its rule (Api\Access::of()).
      *

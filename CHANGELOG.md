@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- new (admin): the form of a part of a page, its section named as the page says (Contract::partForm())
 - new (blocks): the blocks of the helpers a site shows, the copies it keeps of them, and what a failure says, for every bridge (Blocks, KeptBlocks, BlockUnavailable, Failure)
 - new (account): the forms the page of an account form leads to (AccountForm::links()), and whom a form is shown to (shows())
 - new (admin): the notices every page of an admin shows: where they are asked (adminOf()['notices']), what the answer lists (Notice::listed())

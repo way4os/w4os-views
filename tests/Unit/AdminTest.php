@@ -91,6 +91,22 @@ describe('the admin of a site', function () {
             ->and(Contract::sections($grid, []))->toBe($grid);
     });
 
+    test('the form of a part has its sections only, its one section named as the part says on that page', function () {
+        $contract = new Contract(contract());
+        $grid = $contract->settingsOf('grid');
+        $named = Contract::partForm($grid, ['kind' => 'settings', 'group' => 'grid', 'sections' => ['avatars'], 'label' => 'settings_menu_grid']);
+        $site = Contract::partForm($contract->siteFormOf(), ['kind' => 'site', 'section' => 'avatars', 'label' => 'admin_site']);
+
+        expect($named['groups'])->toBe([['name' => 'avatars', 'label' => 'settings_menu_grid']])
+            ->and(array_unique(array_column($named['fields'], 'group')))->toBe(['avatars'])
+            ->and($site['groups'])->toBe([['name' => 'avatars', 'label' => 'admin_site']])
+            // No name of its own: the one of its form; several sections: each keeps its own
+            ->and(Contract::partForm($grid, ['kind' => 'settings', 'group' => 'grid', 'sections' => ['avatars']]))->toBe(Contract::sections($grid, ['avatars']))
+            ->and(array_column(Contract::partForm($grid, ['kind' => 'settings', 'group' => 'grid', 'sections' => ['links', 'grid'], 'label' => 'admin_site'])['groups'], 'label'))
+                ->toBe(array_column(Contract::sections($grid, ['links', 'grid'])['groups'], 'label'))
+            ->and(Contract::partForm($grid, ['kind' => 'settings', 'group' => 'grid']))->toBe($grid);
+    });
+
     test('is the menu of whoever looks: a part they may not see is left out, a page with no part and no child left too', function () {
         $pages = (new Contract(contract()))->adminOf()['pages'];
         // Someone who sees the lists and the health, no settings at all
