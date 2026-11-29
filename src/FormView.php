@@ -217,13 +217,13 @@ final readonly class FormView
 
     /**
      * The value a form shows for the address of a page (a field `web-address`): the one the grid has; for an address it has none
-     * of, the way the field offers (`default`: the helpers, where the grid has helpers), which saving the form sets.
+     * of, the way the field offers (`defaultWay`: the helpers, where the grid has helpers), which saving the form sets.
      *
      * @param array<string,mixed> $field
      */
     private static function offered(array $field, mixed $value): mixed
     {
-        $way = (string) ($field['default']['way'] ?? '');
+        $way = (string) ($field['defaultWay'] ?? '');
         if (! is_array($value) || ($value['way'] ?? '') !== '' || $way === '' || ! isset($field['ways'][$way])
             || ($way === 'helpers' && (string) ($value['base'] ?? '') === '')) {
             return $value ?? '';

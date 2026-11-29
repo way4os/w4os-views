@@ -48,7 +48,7 @@ describe('the changes of a posted form', function () {
 
     test('offer the default way of an address the grid has none of: the form is filled with it, and saving it sets it', function () {
         $field = ['name' => 'welcomePage', 'type' => 'web-address', 'ways' => ['helpers' => 'web_address_helpers', 'page' => 'web_address_page', 'url' => 'web_address_url'],
-            'helpersPath' => 'splash', 'default' => ['way' => 'helpers'], 'access' => ['edit' => ['manager'], 'level' => 200]];
+            'helpersPath' => 'splash', 'defaultWay' => 'helpers', 'access' => ['edit' => ['manager'], 'level' => 200]];
         $unset = ['way' => '', 'url' => '', 'path' => 'splash', 'base' => 'https://example.org/helpers/'];
         $view = FormView::of(['fields' => [$field]], ['welcomePage' => $unset], null, true, 200);
 
@@ -59,7 +59,7 @@ describe('the changes of a posted form', function () {
             ->and($view->changes(['welcomePage' => ['way' => 'helpers', 'path' => '']]))->toBe(['welcomePage' => ['way' => 'helpers', 'path' => 'splash']])
             // A grid without helpers has no such way to offer; a field without a default offers none; an address set keeps its way
             ->and(FormView::of(['fields' => [$field]], ['welcomePage' => ['base' => ''] + $unset], null, true, 200)->values['welcomePage']['way'])->toBe('')
-            ->and(FormView::of(['fields' => [array_diff_key($field, ['default' => 1])]], ['welcomePage' => $unset], null, true, 200)->values['welcomePage']['way'])->toBe('')
+            ->and(FormView::of(['fields' => [array_diff_key($field, ['defaultWay' => 1])]], ['welcomePage' => $unset], null, true, 200)->values['welcomePage']['way'])->toBe('')
             ->and(FormView::of(['fields' => [$field]], ['welcomePage' => ['way' => 'url', 'url' => 'https://other.example.org/s'] + $unset], null, true, 200)->values['welcomePage']['way'])->toBe('url');
     });
 });

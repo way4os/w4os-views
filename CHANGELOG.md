@@ -2,7 +2,7 @@
 
 ### Unreleased
 
-- new (form): the default way of an address the grid has none of is the one the form offers (web-address, default)
+- new (form): the default way of an address the grid has none of is the one the form offers (web-address, defaultWay)
 - new (form): a condition on a part of a field (welcomePage.way), met by that part of its value (FormView::met(), on())
 - new (lists): the name of the page of one item of a list (listOf()['texts']['item'])
 - new (admin): the form of a part of a page, its section named as the page says (Contract::partForm())
