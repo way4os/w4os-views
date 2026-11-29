@@ -70,6 +70,8 @@ final readonly class FormView
                     'checkboxes' => self::checked($value ?? []),
                     // Its default (a database the grid has without it): no value of its own
                     'connection-string' => self::parts($field, $value) + (isset($field['fallback']) ? ['useDefault' => $value === null] : []),
+                    // The address of a page the grid has none of: the way the field offers for it, chosen in the form
+                    'web-address' => self::offered($field, $value),
                     // Another field with a default the grid takes without it (an address): its value under it
                     default => isset($field['fallback']) ? ['useDefault' => $value === null, 'value' => (string) ($value ?? '')] : ($value === null ? '' : $value),
                 };
@@ -211,6 +213,23 @@ final readonly class FormView
         }
 
         return $parts;
+    }
+
+    /**
+     * The value a form shows for the address of a page (a field `web-address`): the one the grid has; for an address it has none
+     * of, the way the field offers (`default`: the helpers, where the grid has helpers), which saving the form sets.
+     *
+     * @param array<string,mixed> $field
+     */
+    private static function offered(array $field, mixed $value): mixed
+    {
+        $way = (string) ($field['default']['way'] ?? '');
+        if (! is_array($value) || ($value['way'] ?? '') !== '' || $way === '' || ! isset($field['ways'][$way])
+            || ($way === 'helpers' && (string) ($value['base'] ?? '') === '')) {
+            return $value ?? '';
+        }
+
+        return ['way' => $way] + $value;
     }
 
     /**
