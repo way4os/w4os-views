@@ -48,7 +48,10 @@ describe('the page of a profile as the engine gives it', function () {
             ->and($html)->toContain('<dd><a href="https://example.org/a?b=1&amp;c=2" rel="nofollow ugc">https://example.org/a?b=1&amp;c=2</a></dd>')
             ->and($html)->toContain('<dt>I want to</dt><dd>Build, Explore</dd>')
             // Nothing in it: said so
-            ->and(ProfileHtml::section(['name' => 'web', 'label' => 'x', 'empty' => true, 'fields' => []], $options))->toBe('<p class="profile-none">None.</p>');
+            ->and(ProfileHtml::section(['name' => 'web', 'label' => 'x', 'empty' => true, 'fields' => []], $options))->toBe('<p class="profile-none">None.</p>')
+            // A profile that is not public, an avatar that has no page: said the same on every site
+            ->and(ProfileHtml::unpublished(['t' => fn (string $key) => ['profile_private' => 'This profile is <not> public.'][$key] ?? $key]))->toBe('<p class="profile-private">This profile is &lt;not&gt; public.</p>')
+            ->and(ProfileHtml::missing(['t' => fn (string $key) => ['profile_not_found' => 'This profile does not exist.'][$key] ?? $key]))->toBe('<p class="profile-missing">This profile does not exist.</p>');
     });
 
     test('draws the rows of a list of its own: the posts of its stream, the newest first as given; its picks and classifieds as the viewer shows them', function () use ($options) {

@@ -50,6 +50,28 @@ final class ProfileHtml
     }
 
     /**
+     * What the page says instead of the sections of a profile its avatar did not publish (`published` false), the same on every
+     * site.
+     *
+     * @param array<string,mixed> $options
+     */
+    public static function unpublished(array $options): string
+    {
+        return '<p class="profile-private">'.htmlspecialchars(self::t($options, 'profile_private')).'</p>';
+    }
+
+    /**
+     * What the page says of an avatar that has no page (the engine answers 404: unknown, not active, the account of the
+     * services), the same on every site.
+     *
+     * @param array<string,mixed> $options
+     */
+    public static function missing(array $options): string
+    {
+        return '<p class="profile-missing">'.htmlspecialchars(self::t($options, 'profile_not_found')).'</p>';
+    }
+
+    /**
      * What a section holds: its fields as a list of labels and values, or the rows of its list (posts, picks, classifieds); that
      * there is none for an empty one.
      *
