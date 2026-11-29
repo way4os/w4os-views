@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- new (health): the report of the health read for whoever shows it: its counts, their summary, the title of a group, its first problems (HealthReport)
 - update (admin): the pages of the admin have children, no tabs; a part is found by the path of its page (AdminMenu::where(), at())
 - new (admin): the admin of a site read from the contract (x-admin): its menu for whoever looks, the form of the site's own settings, the sections a part shows
 - new (notices): a notice of the engine as HTML, its lines kept, a command as code on a line of its own (Notice::html())

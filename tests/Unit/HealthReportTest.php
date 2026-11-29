@@ -1,0 +1,57 @@
+<?php
+
+use W4OS\Views\HealthReport;
+
+describe('the report of the health of a grid', function () {
+    $health = ['level' => 'error', 'errors' => 2, 'warnings' => 2, 'groups' => [
+        ['file' => 'Robust.HG.ini', 'title' => '[LoginService]', 'label' => 'health_group_settings', 'params' => ['file' => 'Robust.HG.ini', 'section' => 'LoginService'], 'errors' => 1, 'warnings' => 1, 'rows' => [
+            ['label' => 'DestinationGuide', 'name' => 'setting_guide', 'level' => 'slow', 'status' => '200'],
+            ['label' => 'SearchURL', 'level' => 'error', 'status' => '404 Not Found'],
+            ['label' => 'MessageUrl', 'level' => 'ok', 'status' => '200'],
+        ]],
+        ['file' => 'PHP', 'title' => '', 'label' => 'health_group_php', 'params' => [], 'errors' => 1, 'warnings' => 1, 'rows' => [
+            ['label' => 'intl', 'level' => 'warning', 'status' => ''],
+            ['label' => 'imagick JPEG 2000', 'level' => 'error'],
+        ]],
+        ['file' => 'pages', 'title' => '', 'rows' => [['label' => 'welcome', 'level' => 'ok']]],
+    ]];
+    $texts = ['health_group_settings' => '{section} settings, {file}', 'health_group_php' => 'PHP', 'admin_health_errors_one' => '%d error', 'admin_health_errors_other' => '%d errors',
+        'admin_health_warnings_one' => '%d warning', 'admin_health_warnings_other' => '%d warnings', 'admin_health_none' => 'No problem'];
+    $t = fn (string $key, array $vars = []) => isset($texts[$key]) ? vsprintf($texts[$key], $vars) : $key;
+
+    test('counts its errors and its warnings as the engine says them, of all of it and of a group; counted from the rows for an engine that does not', function () use ($health) {
+        expect(HealthReport::counts($health))->toBe([2, 2])
+            ->and(HealthReport::counts($health['groups'][0]))->toBe([1, 1])
+            // No count said: the rows of the group, of the groups of a report; a slow answer is a warning
+            ->and(HealthReport::counts($health['groups'][2]))->toBe([0, 0])
+            ->and(HealthReport::counts(['rows' => [['level' => 'error'], ['level' => 'slow'], ['level' => 'warning'], ['level' => 'ok']]]))->toBe([1, 2])
+            ->and(HealthReport::counts(['groups' => [['rows' => [['level' => 'error']]], ['rows' => [['level' => 'error'], ['level' => 'slow']]]]]))->toBe([2, 1])
+            ->and(HealthReport::counts([]))->toBe([0, 0]);
+    });
+
+    test('says them in a few words, the plural of each, or that there is none; red with an error, orange with warnings only', function () use ($t) {
+        expect(HealthReport::summary(2, 1, $t))->toBe('2 errors, 1 warning')
+            ->and(HealthReport::summary(1, 0, $t))->toBe('1 error')
+            ->and(HealthReport::summary(0, 3, $t))->toBe('3 warnings')
+            ->and(HealthReport::summary(0, 0, $t))->toBe('No problem')
+            ->and([HealthReport::tone(1, 4), HealthReport::tone(0, 4), HealthReport::tone(0, 0)])->toBe(['failed', 'warning', 'ok']);
+    });
+
+    test('titles a group as the engine names it, its values put in; what the group had for an engine of before or a text the site has not', function () use ($health, $t) {
+        expect(HealthReport::title($health['groups'][0], $t))->toBe('LoginService settings, Robust.HG.ini')
+            ->and(HealthReport::title($health['groups'][1], $t))->toBe('PHP')
+            ->and(HealthReport::title($health['groups'][2], $t))->toBe('pages')
+            ->and(HealthReport::title(['file' => 'Robust.ini', 'title' => '[Const]'], $t))->toBe('Robust.ini [Const]')
+            ->and(HealthReport::title(['file' => 'x', 'title' => '', 'label' => 'health_group_unknown'], $t))->toBe('x');
+    });
+
+    test('lists its first problems, the errors first, then the warnings: what each is, what it answered', function () use ($health) {
+        expect(HealthReport::problems($health))->toBe([
+            ['label' => 'SearchURL', 'name' => null, 'status' => '404 Not Found', 'level' => 'error'],
+            ['label' => 'imagick JPEG 2000', 'name' => null, 'status' => '', 'level' => 'error'],
+            ['label' => 'DestinationGuide', 'name' => 'setting_guide', 'status' => '200', 'level' => 'warning'],
+            ['label' => 'intl', 'name' => null, 'status' => '', 'level' => 'warning'],
+        ])->and(array_column(HealthReport::problems($health, 3), 'label'))->toBe(['SearchURL', 'imagick JPEG 2000', 'DestinationGuide'])
+            ->and(HealthReport::problems(['groups' => []]))->toBe([]);
+    });
+});
