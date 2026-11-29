@@ -122,3 +122,30 @@ describe('what a form of the account says once its operation answered', function
             ->and(AccountForm::outcome(AccountForm::of($contract, 'forgot'), ['meta' => ['notice' => 'sent']])['notice'])->toBeNull();
     });
 });
+
+describe('the pages of an account lead to each other', function () {
+    $signIn = ['links' => [['form' => 'register', 'label' => 'register', 'open' => true], ['form' => 'forgot', 'label' => 'forgot_title']]];
+    $register = ['for' => 'no-avatar', 'links' => [['form' => 'signIn', 'label' => 'log_in', 'intro' => 'have_avatar', 'guest' => true]]];
+
+    test('by the links the form says, the ones to show now: the registration while the grid takes new avatars, the sign-in when nobody is signed in', function () use ($signIn, $register) {
+        expect(AccountForm::links($signIn))->toBe([['form' => 'register', 'label' => 'register', 'intro' => null], ['form' => 'forgot', 'label' => 'forgot_title', 'intro' => null]])
+            ->and(AccountForm::links($signIn, ['open' => false]))->toBe([['form' => 'forgot', 'label' => 'forgot_title', 'intro' => null]])
+            ->and(AccountForm::links($register))->toBe([['form' => 'signIn', 'label' => 'log_in', 'intro' => 'have_avatar']])
+            ->and(AccountForm::links($register, ['guest' => false]))->toBe([])
+            ->and(AccountForm::links([]))->toBe([]);
+    });
+
+    test('the registration is never shown to someone who has an avatar; the other forms are', function () use ($signIn, $register) {
+        expect(AccountForm::shows($register, false))->toBeTrue()
+            ->and(AccountForm::shows($register, true))->toBeFalse()
+            ->and(AccountForm::shows($signIn, true))->toBeTrue();
+    });
+
+    test('as the contract says them', function () {
+        $contract = new Contract(['x-account' => ['register' => ['operation' => 'createAvatar', 'fields' => [], 'for' => 'no-avatar', 'links' => [['form' => 'signIn', 'label' => 'log_in', 'intro' => 'have_avatar', 'guest' => true], ['nothing' => 1]]]]]);
+        $form = AccountForm::of($contract, 'register');
+
+        expect($form['for'])->toBe('no-avatar')
+            ->and($form['links'])->toBe([['form' => 'signIn', 'label' => 'log_in', 'intro' => 'have_avatar', 'guest' => true]]);
+    });
+});

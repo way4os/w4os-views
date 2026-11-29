@@ -318,6 +318,9 @@ final class Contract
             'done' => (array) ($x['done'] ?? []),
             'failed' => isset($x['failed']) ? (string) $x['failed'] : null,
             'quiet' => array_values(array_map('strval', (array) ($x['quiet'] ?? []))),
+            // The other forms its page leads to, and whom it is for (AccountForm::links(), shows())
+            'links' => array_values(array_filter((array) ($x['links'] ?? []), fn ($link) => is_array($link) && isset($link['form'], $link['label']))),
+            'for' => isset($x['for']) ? (string) $x['for'] : null,
             'resend' => is_array($x['resend'] ?? null) ? $this->accountForm($name.'.resend', $x['resend']) : null,
             // A visitor fills it for themselves: nothing to read, no level to change it
             'read' => null,

@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- new (account): the forms the page of an account form leads to (AccountForm::links()), and whom a form is shown to (shows())
 - new (admin): the notices every page of an admin shows: where they are asked (adminOf()['notices']), what the answer lists (Notice::listed())
 - new (account): the problems a form never tells its visitor (AccountForm::quiet())
 - new (form): a form its visitor fills for themselves, every field theirs (FormView::filled())

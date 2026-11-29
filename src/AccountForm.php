@@ -133,6 +133,39 @@ final class AccountForm
     }
 
     /**
+     * The other forms the page of a form leads to (`links` of the form), the ones to show now: one marked `guest` only when
+     * nobody is signed in, one marked `open` only while the grid takes new avatars. Each its `form` (the bridge puts the
+     * address of the page that shows it), the key of its `label`, and of what is said before it (`intro`, null for none). A
+     * page shows one form, never two: the others are these links.
+     *
+     * @param array<string,mixed> $form
+     * @param array{guest?: bool, open?: bool} $now whether nobody is signed in, whether the registration is open (true without)
+     * @return list<array{form: string, label: string, intro: ?string}>
+     */
+    public static function links(array $form, array $now = []): array
+    {
+        $links = [];
+        foreach ((array) ($form['links'] ?? []) as $link) {
+            if ((! empty($link['guest']) && ! ($now['guest'] ?? true)) || (! empty($link['open']) && ! ($now['open'] ?? true))) {
+                continue;
+            }
+            $links[] = ['form' => (string) $link['form'], 'label' => (string) $link['label'], 'intro' => isset($link['intro']) ? (string) $link['intro'] : null];
+        }
+
+        return $links;
+    }
+
+    /**
+     * Whether a form is shown to its visitor: the registration never to someone who has an avatar (`for: no-avatar`).
+     *
+     * @param array<string,mixed> $form
+     */
+    public static function shows(array $form, bool $hasAvatar): bool
+    {
+        return ($form['for'] ?? null) !== 'no-avatar' || ! $hasAvatar;
+    }
+
+    /**
      * Whether a problem of the operation of a form is one its visitor is never told (`quiet` of the form, the codes: a forgotten
      * password asked for a name nobody has): the site then says what the form says when the operation is done, outcome() of no
      * answer.
