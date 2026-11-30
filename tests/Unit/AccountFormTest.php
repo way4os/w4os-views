@@ -101,6 +101,10 @@ describe('what a form of the account says once its operation answered', function
             ->and(AccountForm::outcome($register, $avatar)['avatar'])->toBe(['name' => 'Ada Love'])
             ->and(AccountForm::outcome($register, $avatar + ['meta' => ['emailConfirmation' => 'sent']]))->toMatchArray(['outcome' => 'confirm', 'key' => 'registered_confirm', 'level' => 'info'])
             ->and(AccountForm::outcome($register, $avatar + ['meta' => ['emailConfirmation' => 'not sent']]))->toMatchArray(['outcome' => 'notSent', 'key' => 'registered_not_sent', 'level' => 'warning'])
+            // A link that confirmed the new email of an avatar: said so, never as a registration
+            ->and(AccountForm::outcome(['done' => ['done' => 'confirmed', 'changed' => 'email_changed']], ['data' => ['attributes' => ['name' => 'Ada Love', 'email' => 'new@example.org']], 'meta' => ['emailChanged' => true]]))
+                ->toMatchArray(['outcome' => 'changed', 'key' => 'email_changed', 'params' => ['new@example.org'], 'level' => 'success'])
+            ->and(AccountForm::outcome(['done' => ['done' => 'confirmed', 'changed' => 'email_changed']], ['data' => ['attributes' => ['name' => 'Ada Love']]]))->toMatchArray(['outcome' => 'done', 'key' => 'confirmed'])
             ->and(AccountForm::outcome($register, $given, false))->toMatchArray(['outcome' => 'test', 'key' => 'registered_test', 'level' => 'info',
                 'params' => ['Ada Love', 'https://example.org/confirm?token=t'], 'link' => 1])
             // A test site that confirms no email: the avatar is made

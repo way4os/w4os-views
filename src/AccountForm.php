@@ -233,6 +233,8 @@ final class AccountForm
         $link = (string) ($meta['confirmation']['link'] ?? $avatar['link'] ?? '');
         $mailed = ($meta['emailConfirmation'] ?? '') === 'sent';
         $outcome = match (true) {
+            // The new email of an avatar confirmed by its link, no avatar made
+            isset($done['changed']) && ! empty($meta['emailChanged']) => 'changed',
             // An avatar made with no email to confirm
             isset($done['made']) && ! isset($meta['emailConfirmation']) => 'made',
             ! $sends && isset($done['test']) => 'test',
@@ -240,7 +242,11 @@ final class AccountForm
             isset($done['sent']) => 'sent',
             default => 'done',
         };
-        $params = isset($done['made']) ? [$name, $link] : [$outcome === 'test' ? $link : $name];
+        $params = match (true) {
+            $outcome === 'changed' => [(string) ($avatar['email'] ?? '')],
+            isset($done['made']) => [$name, $link],
+            default => [$outcome === 'test' ? $link : $name],
+        };
         $notice = $meta['notice'] ?? null;
 
         return [
@@ -249,7 +255,7 @@ final class AccountForm
             'params' => $params,
             'link' => $link === '' ? null : (($at = array_search($link, $params, true)) === false ? null : $at),
             'level' => match ($outcome) {
-                'made', 'done' => 'success',
+                'made', 'done', 'changed' => 'success',
                 'notSent' => 'warning',
                 default => 'info',
             },
