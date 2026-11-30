@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- new (site): what a site not connected to its grid says, to a visitor and to whoever administers it (Unconnected)
 - new (shortcodes): the HTML of a teleport link of a place, of the visit from another grid and of the steps of a newcomer, for every site
 - new (shortcodes): a shortcode that is a part of the site (part), listed with the others (shortcodesOf())
 - new (shortcodes): the steps of a newcomer and the visit from another grid, the same for every site (StartSteps, HypergridVisit)
