@@ -149,3 +149,45 @@ describe('the pages of an account lead to each other', function () {
             ->and($form['links'])->toBe([['form' => 'signIn', 'label' => 'log_in', 'intro' => 'have_avatar', 'guest' => true]]);
     });
 });
+
+describe('another avatar', function () {
+    $another = ['operation' => 'createAvatar', 'method' => 'POST', 'path' => '/grids/{grid}/avatars', 'for' => 'avatar', 'settings' => 'avatars',
+        'condition' => ['registration' => ['open'], 'allowMultipleAvatars' => [true]],
+        'fields' => [
+            ['name' => 'firstName', 'type' => 'string', 'required' => true],
+            ['name' => 'lastName', 'type' => 'string', 'required' => true],
+            ['name' => 'email', 'type' => 'hidden', 'from' => 'account', 'required' => true],
+            ['name' => 'password', 'type' => 'secret', 'required' => true],
+            ['name' => 'passwordConfirm', 'type' => 'secret', 'required' => true, 'confirms' => 'password', 'mismatch' => 'error_password_match'],
+        ],
+        'done' => ['made' => 'another_made']];
+
+    test('is shown to someone who has an avatar, while the settings of the avatars meet its condition', function () use ($another) {
+        $open = ['registration' => 'open', 'allowMultipleAvatars' => true];
+
+        expect(AccountForm::shows($another, true, $open))->toBeTrue()
+            ->and(AccountForm::shows($another, false, $open))->toBeFalse()
+            ->and(AccountForm::shows($another, true, ['allowMultipleAvatars' => false] + $open))->toBeFalse()
+            ->and(AccountForm::shows($another, true, ['registration' => 'closed'] + $open))->toBeFalse()
+            // The settings not read: not shown
+            ->and(AccountForm::shows($another, true))->toBeFalse();
+    });
+
+    test('sends the email of who makes it, never one typed; refused without one', function () use ($another) {
+        $posted = ['firstName' => 'Ada', 'lastName' => 'Second', 'email' => 'typed@example.org', 'password' => 'secret-2', 'passwordConfirm' => 'secret-2'];
+
+        $sent = AccountForm::sent($another, $posted, ['account' => ['email' => 'ada@example.org']]);
+        $none = AccountForm::sent($another, $posted);
+
+        expect($sent['refused'])->toBeNull()
+            ->and($sent['attributes'])->toBe(['firstName' => 'Ada', 'lastName' => 'Second', 'email' => 'ada@example.org', 'password' => 'secret-2'])
+            ->and($none['refused'])->toBe(['key' => 'error_required', 'field' => 'email']);
+    });
+
+    test('says once made the avatar made', function () use ($another) {
+        $said = AccountForm::outcome($another, ['data' => ['type' => 'avatars', 'attributes' => ['name' => 'Ada Second']]]);
+
+        expect($said)->toMatchArray(['outcome' => 'made', 'key' => 'another_made', 'level' => 'success'])
+            ->and($said['params'][0])->toBe('Ada Second');
+    });
+});

@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- new (account): another avatar, for someone who has one: shown by its settings, sent with the email of who makes it
 - new (lists): the pages of one item of a list, each with who reaches it (listOf()['pages'])
 - new (form): the default way of an address the grid has none of is the one the form offers (web-address, defaultWay)
 - new (form): a condition on a part of a field (welcomePage.way), met by that part of its value (FormView::met(), on())

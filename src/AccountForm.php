@@ -79,15 +79,17 @@ final class AccountForm
 
     /**
      * What a posted form sends to its operation: its fields as typed (a password untouched, the rest trimmed, an empty one left
-     * out), never the ones the site checks itself (`confirms`, typed to check another field; `site`, about a page of the site);
+     * out), the ones of who is signed in as the site gives them (`from: account`: their email, never what is posted), never the
+     * ones the site checks itself (`confirms`, typed to check another field; `site`, about a page of the site);
      * then what the form says the site adds (`sends`): the address a mail links to, no mail on a test site, and an avatar active
      * at once where the site has no email confirmed. `refused` instead when the site refuses it: the key of the text the form
      * gives (`missing`, `mismatch`, `refused`; error_required without one), its field, and the page of the site it is about.
      *
      * @param array<string,mixed> $form
      * @param array<string,mixed> $posted
-     * @param array{link?: \Closure(string): string, sends?: bool, confirm?: bool} $site the address of the page of a form with
-     *     `{token}` in it, whether the site mails (false: a test site), whether it has the emails confirmed
+     * @param array{link?: \Closure(string): string, sends?: bool, confirm?: bool, account?: array<string,string>} $site the address
+     *     of the page of a form with `{token}` in it, whether the site mails (false: a test site), whether it has the emails
+     *     confirmed, the values of who is signed in (`account`: their `email`)
      * @return array{attributes: array<string,mixed>, refused: ?array{key: string, field: string, site?: string}}
      */
     public static function sent(array $form, array $posted, array $site = []): array
@@ -96,7 +98,7 @@ final class AccountForm
         $attributes = [];
         foreach ((array) ($form['fields'] ?? []) as $field) {
             $name = (string) $field['name'];
-            $value = $posted[$name] ?? '';
+            $value = ($field['from'] ?? '') === 'account' ? ($site['account'][$name] ?? '') : ($posted[$name] ?? '');
             $value = is_bool($value) ? ($value ? '1' : '') : (is_scalar($value) ? (string) $value : '');
             if (isset($field['confirms'])) {
                 $checked = $posted[(string) $field['confirms']] ?? '';
@@ -156,13 +158,21 @@ final class AccountForm
     }
 
     /**
-     * Whether a form is shown to its visitor: the registration never to someone who has an avatar (`for: no-avatar`).
+     * Whether a form is shown to its visitor: the registration never to someone who has an avatar (`for: no-avatar`), another
+     * avatar only to someone who has one (`for: avatar`); a form with a `condition` on the settings of a group (`settings`: the
+     * avatars) while they meet it (FormView::met()), never when they are not given.
      *
      * @param array<string,mixed> $form
+     * @param ?array<string,mixed> $settings the values of the settings the form names (`settings`), null when not read
      */
-    public static function shows(array $form, bool $hasAvatar): bool
+    public static function shows(array $form, bool $hasAvatar, ?array $settings = null): bool
     {
-        return ($form['for'] ?? null) !== 'no-avatar' || ! $hasAvatar;
+        $for = $form['for'] ?? null;
+        if (($for === 'no-avatar' && $hasAvatar) || ($for === 'avatar' && ! $hasAvatar)) {
+            return false;
+        }
+
+        return ! isset($form['condition']) || ($settings !== null && FormView::met($form, $settings));
     }
 
     /**
