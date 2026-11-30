@@ -44,6 +44,25 @@ describe('the conditions of a form', function () {
     });
 });
 
+test('a form saved twice around a condition never sends what it hides: the registration closed, then open again', function () {
+    $avatars = (new Contract(contract()))->settingsOf('avatars');
+    $none = ['way' => '', 'url' => '', 'path' => '', 'base' => ''];
+    $read = ['registration' => 'open', 'registerPage' => $none, 'allowMultipleAvatars' => true, 'reservedNames' => []];
+    // A form posts every field it has, the hidden ones with what they hold (a default, a page the browser filled)
+    $posted = static fn(string $registration): array => ['registration' => $registration, 'registerPage' => ['way' => 'page', 'url' => 'https://example.org/register'],
+        'allowMultipleAvatars' => '1', 'reservedNames' => ''];
+    $closing = FormView::of($avatars, $read, null, true, 200)->changes(['registerPage' => $none] + $posted('closed'));
+    $closed = ['registration' => 'closed'] + $read;
+    $hidden = FormView::of($avatars, $closed, null, true, 200)->changes($posted('closed'));
+    $opening = FormView::of($avatars, $closed, null, true, 200)->changes(['registerPage' => $none] + $posted('open'));
+
+    expect($closing)->toBe(['registration' => 'closed'])
+        // Closed, the page is hidden: what is posted for it is no change
+        ->and($hidden)->toBe([])
+        // Open again with the page left empty: only the registration, the page not set stays not set
+        ->and($opening)->toBe(['registration' => 'open']);
+});
+
 test('a condition on a box is met by the box as a form sends it: checked, or left out', function () {
     $field = ['name' => 'path', 'condition' => ['provide' => [true]]];
     $off = ['name' => 'url', 'condition' => ['provide' => [false]]];
