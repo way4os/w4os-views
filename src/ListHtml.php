@@ -48,7 +48,7 @@ final class ListHtml
             $label = self::e($t($column->label));
             $sort = $column->sorted ? ' aria-sort="'.($column->descending ? 'descending' : 'ascending').'"' : '';
             $content = $column->sort === null ? $label
-                : '<a href="'.self::e(self::href(['sort' => $column->next] + array_diff_key($view->query, ['sort' => 1, 'page' => 1]))).'">'.$label
+                : '<a href="'.self::e(self::href(['sort' => $column->next] + array_diff_key($view->query, ['sort' => 1, $view->paging => 1]))).'">'.$label
                     .($column->sorted ? '<span class="w4os-sort-mark" aria-hidden="true">'.($column->descending ? '▼' : '▲').'</span>' : '').'</a>';
             $head .= '<th scope="col" class="'.self::columnClass($column).'"'.$sort.'>'.$content.'</th>';
         }
@@ -88,7 +88,7 @@ final class ListHtml
             return '';
         }
         $t = self::texts($options);
-        $link = fn (int $page, string $rel, string $key) => '<a class="w4os-page-'.$rel.'" rel="'.$rel.'" href="'.self::e(self::href(['page' => $page] + $view->query)).'">'.self::e($t($key)).'</a>';
+        $link = fn (int $page, string $rel, string $key) => '<a class="w4os-page-'.$rel.'" rel="'.$rel.'" href="'.self::e(self::href([$view->paging => $page] + $view->query)).'">'.self::e($t($key)).'</a>';
 
         return '<nav class="w4os-pages">'
             .($view->page > 1 ? $link($view->page - 1, 'prev', (string) ($options['previous'] ?? 'web_search_previous')) : '<span class="w4os-page-prev"></span>')

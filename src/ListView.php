@@ -22,6 +22,7 @@ final readonly class ListView
      * @param array<string,mixed> $clearQuery the query without the filters chosen nor its page
      * @param list<array{filter: ?string, value: ?string, label: ?string, text: ?string, count: ?int, query: array<string,mixed>, current: bool}> $views
      *     the views of the list (views())
+     * @param string $paging the name of the page in the query (`page`; another where the site keeps that one for its own)
      */
     public function __construct(
         public array $list,
@@ -36,6 +37,7 @@ final readonly class ListView
         public array $clearQuery,
         public array $query,
         public array $views = [],
+        public string $paging = 'page',
     ) {}
 
     /**
@@ -51,8 +53,9 @@ final readonly class ListView
      * @param ?int $level their user level; null: not checked
      * @param array<string,mixed> $fixed the filters the bridge always asks one value of (`grid`: the grid of the site): their
      *     column, the one that repeats it (`mirrors`) and the filter are left out, every row has that value
+     * @param string $paging the name of the page in the query (`page`; another where the site keeps that one for its own: a CMS)
      */
-    public static function of(array $list, array $items, array $meta, array $query, array $links = [], ?string $self = null, ?int $level = null, array $fixed = []): self
+    public static function of(array $list, array $items, array $meta, array $query, array $links = [], ?string $self = null, ?int $level = null, array $fixed = [], string $paging = 'page'): self
     {
         $list += ['columns' => [], 'filters' => [], 'actions' => [], 'sort' => []];
         // The column of a fixed filter, and the one that repeats it (mirrors: the region of the parcels of a region)
@@ -74,9 +77,10 @@ final readonly class ListView
             (int) ($meta['page'] ?? 1),
             (int) ceil($total / max(1, (int) ($meta['perPage'] ?? 0) ?: 50)),
             count(array_filter($filters, fn (FilterView $filter) => $filter->active)),
-            array_diff_key($query, array_flip([...$names, 'page'])),
+            array_diff_key($query, array_flip([...$names, $paging])),
             $query,
-            self::views($filters, (array) ($list['views'] ?? []), $query, $total),
+            self::views($filters, (array) ($list['views'] ?? []), $query, $total, $paging),
+            $paging,
         );
     }
 
@@ -91,7 +95,7 @@ final readonly class ListView
      * @param array<string,mixed> $query
      * @return list<array{filter: ?string, value: ?string, label: ?string, text: ?string, count: ?int, query: array<string,mixed>, current: bool}>
      */
-    private static function views(array $filters, array $names, array $query, int $total): array
+    private static function views(array $filters, array $names, array $query, int $total, string $paging = 'page'): array
     {
         $byName = [];
         foreach ($filters as $filter) {
@@ -101,7 +105,7 @@ final readonly class ListView
         if ($marked === []) {
             return [];
         }
-        $base = array_diff_key($query, array_flip([...array_map(fn (FilterView $filter) => $filter->name, $marked), 'page']));
+        $base = array_diff_key($query, array_flip([...array_map(fn (FilterView $filter) => $filter->name, $marked), $paging]));
         $asked = array_values(array_filter($marked, fn (FilterView $filter) => $filter->active));
         $counts = $asked === [] ? [] : array_column($asked[0]->values, 'count');
         $all = $asked === [] ? $total : (in_array(null, $counts, true) ? null : array_sum($counts));

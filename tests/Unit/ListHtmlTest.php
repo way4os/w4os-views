@@ -79,6 +79,17 @@ describe('the HTML of a list', function () {
             ->and(ListHtml::table(ListView::of(land_list(), $lots, ['total' => 2], []), ['t' => bracketed()]))->not->toContain('w4os-pages');
     });
 
+    test('pages with the name the site gives its pages (a CMS that keeps page for its own), dropped on a new sort', function () use ($lots, $query) {
+        $view = ListView::of(land_list(), $lots, ['total' => 120, 'page' => 2, 'perPage' => 50], $query + ['results' => 2], paging: 'results');
+        $html = ListHtml::table($view, ['t' => bracketed()]);
+
+        expect($view->paging)->toBe('results')
+            ->and($view->clearQuery)->not->toHaveKey('results')
+            ->and($html)->toContain('rel="prev" href="?results=1&amp;q=sea', 'rel="next" href="?results=3&amp;q=sea', '<a href="?sort=price&amp;q=sea')
+            ->not->toContain('page=', 'sort=price&amp;results')
+            ->and(ListView::of(land_list(), $lots, [], [])->paging)->toBe('page');
+    });
+
     test('says there are no rows only when the page asks it (a search done), nothing otherwise', function () {
         $none = ListView::of(land_list(), [], ['total' => 0], []);
 
