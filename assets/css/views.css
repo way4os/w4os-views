@@ -58,9 +58,10 @@ a:where(.w4os-button-primary) { color: Canvas; }
 .profile-group-list li { margin: 0; padding: 0; }
 .profile-group-grid { opacity: .65; }
 /* Its picks and its classifieds; one under the other on a narrow screen */
-/* Its tabs: a line of links across the whole profile, the open one underlined; a block whatever a theme does with a nav */
+/* Its tabs: a line of links across the whole profile, the open one underlined; a block whatever a theme does with a nav and its
+   lists (Pico: nav ul a row, its first one pulled to the left) */
 .w4os-profile-tabs { display: block; }
-.w4os-profile-tabs ul { list-style: none; display: flex; flex-wrap: wrap; gap: .25em 1.25em; padding: 0; margin: 1.5em 0 1em; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
+nav.w4os-profile-tabs > ul { list-style: none; display: flex; flex-wrap: wrap; gap: .25em 1.25em; padding: 0; margin: 1.5em 0 1em; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
 .w4os-profile-tabs li { margin: 0; }
 .w4os-profile-tabs a { display: block; padding: .4em 0; text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .w4os-profile-tabs a[aria-current="page"] { border-bottom-color: currentColor; font-weight: 600; }

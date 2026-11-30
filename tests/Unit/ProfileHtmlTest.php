@@ -101,7 +101,7 @@ describe('the tabs of a profile', function () {
     test('its tabs across the whole profile whatever a theme does with a nav; its picks the whole width without a list beside them', function () {
         $css = (string) file_get_contents(dirname(__DIR__, 2).'/assets/css/views.css');
 
-        expect($css)->toContain('.w4os-profile-tabs { display: block; }', '.w4os-profile-tabs ul { list-style: none; display: flex;', '.w4os-profile-tabs a[aria-current="page"]',
+        expect($css)->toContain('.w4os-profile-tabs { display: block; }', 'nav.w4os-profile-tabs > ul { list-style: none; display: flex;', '.w4os-profile-tabs a[aria-current="page"]',
             '.profile-items:has(> .profile-items-list) { grid-template-columns: minmax(8rem, 14rem) minmax(0, 1fr); }', '.profile-item > .profile-item-text:first-child { grid-column: 1 / -1; }')
             ->not->toContain('.profile-items { display: grid; grid-template-columns:');
     });
