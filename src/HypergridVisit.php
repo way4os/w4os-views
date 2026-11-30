@@ -1,0 +1,53 @@
+<?php
+
+namespace W4OS\Views;
+
+/**
+ * The visit of the grid from another one (the shortcode hypergrid-visit, `part: hypergrid` of x-shortcodes), the same on every
+ * site: the address to enter in a viewer (the grid's gatekeeper, host:port) and the grids a visitor may come from, a few named
+ * each day (hypergridExamples and hypergridCount of x-admin.site). A bridge draws it its own way.
+ */
+final class HypergridVisit
+{
+    /**
+     * The visit: its address and the grids it names, joined as the language lists choices (A, B or C); null when the grid is not
+     * reachable by hypergrid (no gatekeeper).
+     *
+     * @param list<string> $examples the grids to name (hypergridExamples)
+     * @param int $count how many at a time, others each day; 0: all of them (hypergridCount)
+     * @param string $or the pattern of the last two of a list (list_or of the catalog: "%1$s or %2$s")
+     * @return array{address: string, examples: string}|null
+     */
+    public static function of(string $gatekeeper, array $examples, int $count, string $day, string $or): ?array
+    {
+        $gatekeeper = trim($gatekeeper);
+        $address = $gatekeeper === '' ? null : (class_exists(\W4OS\Engine\Hypergrid\Destination::class) ? \W4OS\Engine\Hypergrid\Destination::loginUri($gatekeeper) : preg_replace('#^\w+://#', '', rtrim($gatekeeper, '/')));
+
+        return $address === null || $address === '' ? null : ['address' => $address, 'examples' => self::joined(self::ofDay($examples, $count, $day), $or)];
+    }
+
+    /**
+     * A few names of a list, others each day and the same all day: shuffled by a hash of the day and the name (no storage, the
+     * same on every request and every server of that day, a page kept in a cache stays right); $count 0 or more than the list: all
+     * of them, in the order of the day.
+     *
+     * @param list<mixed> $names
+     * @return list<string>
+     */
+    public static function ofDay(array $names, int $count, string $day): array
+    {
+        $names = array_values(array_unique(array_filter(array_map(fn ($name) => trim((string) $name), $names), fn (string $name) => $name !== '')));
+        usort($names, fn (string $a, string $b) => strcmp(hash('sha256', "$day|$a"), hash('sha256', "$day|$b")));
+
+        return $count > 0 ? array_slice($names, 0, $count) : $names;
+    }
+
+    /** Names joined as a language lists choices (A, B or C): the others by a comma, the last two by its pattern; '' for none. */
+    public static function joined(array $names, string $or): string
+    {
+        $names = array_values(array_filter(array_map(fn ($name) => trim((string) $name), $names), fn (string $name) => $name !== ''));
+        $last = array_pop($names);
+
+        return $last === null ? '' : ($names === [] ? $last : sprintf($or, implode(', ', $names), $last));
+    }
+}

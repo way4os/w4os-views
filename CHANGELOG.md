@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- new (shortcodes): the steps of a newcomer and the visit from another grid, the same for every site (StartSteps, HypergridVisit)
 - new (notices): an action done the way chosen among the ones it offers (choices: Notice::request(), ActionView::chosen())
 - new (account): what the page of one's own avatar adds to its changes, a new email to confirm (AccountForm::itemSends())
 - new (profiles): the banner of a profile without its name as a title, for a page the site titles (ProfileHtml option title)
