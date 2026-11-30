@@ -46,7 +46,7 @@ describe('the changes of a posted form', function () {
             ->and($none->changes(['webProfileUrl' => ['way' => 'helpers', 'path' => 'profile']]))->toBe(['webProfileUrl' => ['way' => 'helpers', 'path' => 'profile']]);
     });
 
-    test('offer the default way of an address the grid has none of: the form is filled with it, and saving it sets it', function () {
+    test('offer the default way of an address the grid has none of: the form is filled with it, saved untouched it stays not set', function () {
         $field = ['name' => 'welcomePage', 'type' => 'web-address', 'ways' => ['helpers' => 'web_address_helpers', 'page' => 'web_address_page', 'url' => 'web_address_url'],
             'helpersPath' => 'splash', 'defaultWay' => 'helpers', 'access' => ['edit' => ['manager'], 'level' => 200]];
         $unset = ['way' => '', 'url' => '', 'path' => 'splash', 'base' => 'https://example.org/helpers/'];
@@ -55,8 +55,9 @@ describe('the changes of a posted form', function () {
         // The form shows the helpers chosen; the item keeps what the grid has: none
         expect($view->values['welcomePage'])->toBe(['way' => 'helpers'] + $unset)
             ->and($view->item['welcomePage'])->toBe($unset)
-            // Saved as it is offered: the page of the helpers is set
-            ->and($view->changes(['welcomePage' => ['way' => 'helpers', 'path' => '']]))->toBe(['welcomePage' => ['way' => 'helpers', 'path' => 'splash']])
+            // Saved as it is offered: nothing set, the way only pre-selected; another path, or another way, is a change
+            ->and($view->changes(['welcomePage' => ['way' => 'helpers', 'path' => '']]))->toBe([])
+            ->and($view->changes(['welcomePage' => ['way' => 'helpers', 'path' => 'welcome']]))->toBe(['welcomePage' => ['way' => 'helpers', 'path' => 'welcome']])
             // A grid without helpers has no such way to offer; a field without a default offers none; an address set keeps its way
             ->and(FormView::of(['fields' => [$field]], ['welcomePage' => ['base' => ''] + $unset], null, true, 200)->values['welcomePage']['way'])->toBe('')
             ->and(FormView::of(['fields' => [array_diff_key($field, ['defaultWay' => 1])]], ['welcomePage' => $unset], null, true, 200)->values['welcomePage']['way'])->toBe('')

@@ -157,13 +157,15 @@ final readonly class FormView
             }
             // The address of a page for people: the way chosen and what it takes; the same way and address is no change, nor the
             // same address but for its last slash (a chooser posts its page as the platform writes it), nor no address in another way
-            // (a form shows a way chosen for an address not set: a page, none of them chosen)
+            // (a form shows a way chosen for an address not set: a page, none of them chosen), nor the way it offers posted untouched
             if (($field['type'] ?? '') === 'web-address') {
                 $value = self::webAddress($field, $posted[$name] ?? null);
                 $was = self::webAddress($field, $before);
                 $slash = static fn(array $address): array => isset($address['url']) ? ['url' => rtrim($address['url'], '/')] + $address : $address;
                 $none = static fn(array $address): bool => $address['way'] !== 'helpers' && trim((string) ($address['url'] ?? '')) === '';
-                $slash($value) === $slash($was) || ($none($value) && $none($was)) || $changes[$name] = $value;
+                // Not set, posted back as the form offered it (its `defaultWay`, only pre-selected): it stays not set
+                $offered = is_array($before) && (string) ($before['way'] ?? '') === '' && $value === self::webAddress($field, self::offered($field, $before));
+                $slash($value) === $slash($was) || ($none($value) && $none($was)) || $offered || $changes[$name] = $value;
                 continue;
             }
             // A field of several values (the avatars of a list): a list of strings, the same in any order; addresses in the order given
