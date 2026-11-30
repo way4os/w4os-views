@@ -30,7 +30,8 @@
 /* The detail joined to its list as the panel of a tab: the accent at its start */
 .w4os-ld.has-detail .w4os-detail { border-inline-start: 4px solid var(--w4os-accent, currentColor); padding-inline-start: 1rem; }
 .w4os-subtitle { font-size: .875em; opacity: .75; }
-.w4os-folded span + span::before { content: " · "; }
+/* The dot between the parts of a line is the style's (the markup has a space between them), never read out */
+.w4os-folded span + span::before { content: "· "; content: "· " / ""; }
 @container w4os-list (min-width: 36rem) { .w4os-fold-md { display: none; } }
 @container w4os-list (min-width: 58rem) { .w4os-fold-xl { display: none; } }
 @container w4os-list (min-width: 76rem) { .w4os-fold-xxl { display: none; } }

@@ -100,3 +100,7 @@ nav.w4os-profile-tabs > ul { list-style: none; display: flex; flex-wrap: wrap; g
 .w4os-usage { display: block; min-width: 6rem; }
 .w4os-usage meter { display: block; width: 100%; height: .5rem; }
 .w4os-usage-text { display: block; font-size: .75rem; opacity: .75; }
+
+/* An item of a line after another one (w4os-dot): the dot before it is the style's, so the markup reads without it and a screen
+   reader does not say it */
+.w4os-dot::before { content: "· "; content: "· " / ""; }

@@ -41,8 +41,16 @@ describe('the HTML of a list', function () {
             ->toContain(">1\u{202F}500<", '>2,93<', '>0,78<')
             ->toContain('Hill &lt;top&gt;')->not->toContain('<top>')
             // A narrow list: the values of its hidden columns under the name, each until its column shows, after its label
-            ->toContain('<div class="w4os-subtitle w4os-folded"><span class="w4os-fold-md">[column_price]: 1'."\u{202F}".'500</span><span class="w4os-fold-md">[column_area]: 512</span><span class="w4os-fold-md">[column_price_m2]: 2,93</span><span class="w4os-fold-xl">[column_type]: [land_mainland]</span></div>')
+            ->toContain('<div class="w4os-subtitle w4os-folded"><span class="w4os-fold-md">[column_price]: 1'."\u{202F}".'500</span> <span class="w4os-fold-md">[column_area]: 512</span> <span class="w4os-fold-md">[column_price_m2]: 2,93</span> <span class="w4os-fold-xl">[column_type]: [land_mainland]</span></div>')
             ->and(ListHtml::table(ListView::of(land_list(), $lots, [], []), ['t' => bracketed(), 'language' => 'en']))->toContain('>1,500<', '>2.93<');
+    });
+
+    test('writes no separator between the parts of a line: a space, the dot is the style, never read out', function () use ($lots) {
+        $folded = preg_match('#<div class="w4os-subtitle w4os-folded">.*?</div>#', ListHtml::table(ListView::of(land_list(), $lots, [], []), ['t' => bracketed()]), $found) ? $found[0] : '';
+        $css = (string) file_get_contents(dirname(__DIR__, 2).'/assets/css/list.css').file_get_contents(dirname(__DIR__, 2).'/assets/css/views.css');
+
+        expect($folded)->toContain('</span> <span')->not->toMatch('/[·|›»•]|&(middot|raquo|rsaquo|bull);/')
+            ->and($css)->toContain('.w4os-folded span + span::before { content: "· "; content: "· " / ""; }', '.w4os-dot::before { content: "· "; content: "· " / ""; }');
     });
 
     test('says a number with its unit when its column or its field has one: an event of 60 minutes, an area in m²', function () {

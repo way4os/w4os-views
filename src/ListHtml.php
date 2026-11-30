@@ -437,15 +437,16 @@ final class ListHtml
     private static function folded(ListView $view, array $item, array $options): string
     {
         $t = self::texts($options);
-        $parts = '';
+        $parts = [];
         foreach ($view->secondary as $column) {
             $value = strip_tags(self::cell($column->definition, $item, $options));
             if (trim($value) !== '') {
-                $parts .= '<span class="w4os-fold-'.(self::TIERS[$column->priority] ?? 'xxl').'">'.($column->bare ? $value : self::e($t($column->label)).': '.$value).'</span>';
+                $parts[] = '<span class="w4os-fold-'.(self::TIERS[$column->priority] ?? 'xxl').'">'.($column->bare ? $value : self::e($t($column->label)).': '.$value).'</span>';
             }
         }
 
-        return $parts === '' ? '' : '<div class="w4os-subtitle w4os-folded">'.$parts.'</div>';
+        // Apart by a space; the dot between them is the stylesheet's (list.css), so they read apart without it
+        return $parts === [] ? '' : '<div class="w4os-subtitle w4os-folded">'.implode(' ', $parts).'</div>';
     }
 
     /** The classes of a column: its type, and the width from which it shows. */
