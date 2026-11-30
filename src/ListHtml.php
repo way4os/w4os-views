@@ -16,7 +16,11 @@ namespace W4OS\Views;
  * - `picture`: Closure(?string $picture, ?string $default, string $name): string, the HTML of a picture at the site's addresses;
  * - `actions`: Closure(ItemView $item): string, the HTML of the actions of a detail;
  * - `client`, `pattern`, `texts`: the teleport link of an item that has links (`tpLinks`), as TeleportLink::html() takes them;
- *   `go`: the key of its text (its name without it).
+ *   `go`: the key of its text (its name without it);
+ * - `map`: Closure(string $picture): string, the HTML of the map of a region (the picture closure without it);
+ * - `avatar`: Closure(string $uuid): ?array, the avatar of a UUID (`name`, `profileImage`, `profilePage`), null when unknown;
+ * - `time`: Closure(mixed $value, string $style, bool $zoned): string, the HTML of a time as the site tells it (its local time);
+ * - `dates`: the style of the times of a cell (Dates: `list` by default); `zoned`: whether a time says its zone (a detail).
  */
 final class ListHtml
 {
@@ -192,15 +196,32 @@ final class ListHtml
         $language = (string) ($options['language'] ?? 'en');
         $type = (string) ($column['type'] ?? 'text');
         $value = Rows::value($item, (string) ($column['name'] ?? ''));
+        $empty = $value === null || $value === '' || $value === [];
         $html = match (true) {
-            $value === null || $value === '' || $value === [] => '',
+            // A group shows its parts, a role its level, a database what it falls back on, a picture the one of nothing: even empty
+            $type === 'group' => self::group((array) ($column['parts'] ?? []), $item, $options),
+            $type === 'role' => self::role($column, $value, $item, $t),
+            $type === 'connection-string' => self::database($column, $value, $t),
+            $type === 'picture' && isset($options['picture']) && $options['picture'] instanceof \Closure => ($options['picture'])(is_scalar($value) && $value !== '' ? (string) $value : null, isset($column['default']) ? (string) $column['default'] : null, (string) ($item['name'] ?? '')),
+            $type === 'dimensions' && (isset($item['width']) || is_numeric($value)) => self::e($t('unit_dimensions', [self::number($item['width'] ?? $value, $language, 0), self::number($item['height'] ?? $item['width'] ?? $value, $language, 0)])),
+            $empty => '',
             $type === 'table' => self::records((array) $value, (array) ($column['columns'] ?? []), $options),
-            isset($column['count']) && is_numeric($value) => self::e($t((string) $column['count'], [self::number($value, $language, 0)])),
+            isset($column['count']) && is_numeric($value) => self::e(self::counted((string) $column['count'], (int) $value, $language, $t)),
             // With its unit when it has one (60 min, 1,024 m²), not cut from it
             $type === 'number' && is_numeric($value) => self::e(self::number($value, $language, (int) ($column['decimals'] ?? 0)).(isset($column['unit']) && $column['unit'] !== '' ? "\u{00A0}".$column['unit'] : '')),
             $type === 'duration' && is_numeric($value) => self::e(self::duration((int) $value, $t)),
+            $type === 'area' && is_numeric($value) => self::e(self::area((float) $value, $language, $t)),
+            $type === 'size' && is_numeric($value) => self::e($t('unit_mb', [self::upTo((float) $value / 1048576, $language, (float) $value < 10 * 1048576 ? 1 : 0)])),
+            $type === 'usage' && is_numeric($value) => self::usage($column, (float) $value, $item, $language, $t),
+            $type === 'status' => '<span class="w4os-status">'.self::e(self::word($column, $value, 'status_'.(is_scalar($value) ? (string) $value : ''), $t)).'</span>',
+            $type === 'email' && is_string($value) => '<a href="mailto:'.self::e($value).'">'.self::e($value).'</a>',
+            $type === 'hop' && is_string($value) => '<a href="'.self::e($value).'" title="'.self::e($value).'">'.self::e($t((string) ($column['label'] ?? ''))).'</a>',
+            $type === 'map' && is_string($value) => isset($options['map']) && $options['map'] instanceof \Closure ? ($options['map'])($value)
+                : (isset($options['picture']) && $options['picture'] instanceof \Closure ? ($options['picture'])($value, null, (string) ($item['name'] ?? '')) : ''),
+            $type === 'avatar' && is_string($value) => self::avatar($value, $options),
             // A text of several lines keeps them (a description: its addresses, its paragraphs)
             $type === 'text' && is_string($value) && !isset($column['values']) => nl2br(self::e($value)),
+            in_array($type, ['date', 'datetime'], true) && isset($options['time']) && $options['time'] instanceof \Closure => ($options['time'])($value, $type === 'date' ? 'date' : (string) ($options['dates'] ?? 'list'), (bool) ($options['zoned'] ?? false)),
             in_array($type, ['date', 'datetime'], true) => '<time datetime="'.self::e(self::iso($value)).'" title="'.self::e(Dates::format(is_scalar($value) ? $value : null, $language, 'full')).'">'
                 .self::e(Dates::format(is_scalar($value) ? $value : null, $language, $type === 'date' ? 'date' : (string) ($options['dates'] ?? 'list'))).'</time>',
             $type === 'boolean' => $value ? '✓' : '',
@@ -209,12 +230,123 @@ final class ListHtml
         if ($html !== '' && $type === 'link' && isset($column['link']) && is_string($url = $item[$column['link']] ?? null) && $url !== '') {
             $html = '<a href="'.self::e($url).'">'.$html.'</a>';
         }
+        if ($html !== '' && isset($column['tag']) && !empty($item[$column['tag']])) {
+            $html .= ' <span class="w4os-tag">'.self::e($t((string) ($column['tagLabel'] ?? $column['tag']))).'</span>';
+        }
         if (isset($column['picture'], $options['picture']) && $options['picture'] instanceof \Closure) {
             $picture = $item[$column['picture']] ?? null;
             $html = '<span class="w4os-who">'.($options['picture'])(is_scalar($picture) && $picture !== '' ? (string) $picture : null, isset($column['default']) ? (string) $column['default'] : null, (string) ($item['name'] ?? '')).'<span>'.$html.'</span></span>';
         }
 
         return $html;
+    }
+
+    /** The parts of a group (the place of an event: its region, its parcel), each on its line, the empty ones left out. */
+    private static function group(array $parts, array $item, array $options): string
+    {
+        $shown = '';
+        foreach ($parts as $part) {
+            is_array($part) && trim($text = self::cell($part, $item, $options)) !== '' && $shown .= '<span>'.$text.'</span>';
+        }
+
+        return $shown === '' ? '' : '<span class="w4os-group">'.$shown.'</span>';
+    }
+
+    /** A role by its label, else the words of the catalog for it; its level when it is none of the levels, or when it has no name. */
+    private static function role(array $column, mixed $value, array $item, \Closure $t): string
+    {
+        $level = isset($item['level']) && is_scalar($item['level']) ? (string) $item['level'] : '';
+        if (!is_string($value) || $value === '') {
+            return self::e($level);
+        }
+
+        return self::e(self::word($column, $value, 'role_'.str_replace('-', '_', $value), $t).(($item['standardLevel'] ?? true) === false && $level !== '' ? " ($level)" : ''));
+    }
+
+    /** A value by the label its column has for it, else by the key of the catalog given. */
+    private static function word(array $column, mixed $value, string $key, \Closure $t): string
+    {
+        foreach ((array) ($column['values'] ?? []) as $known) {
+            if (is_array($known) && isset($known['value'], $known['label']) && (string) $known['value'] === (string) $value) {
+                return $t((string) $known['label']);
+            }
+        }
+
+        return $t($key);
+    }
+
+    /** A database by its parts (user@host:port/database), never its password; without a host what it falls back on. */
+    private static function database(array $column, mixed $value, \Closure $t): string
+    {
+        if (is_array($value) && (string) ($value['host'] ?? '') !== '') {
+            return self::e(((string) ($value['user'] ?? '') !== '' ? $value['user'].'@' : '').$value['host'].((string) ($value['port'] ?? '') !== '' ? ':'.$value['port'] : '').((string) ($value['database'] ?? '') !== '' ? '/'.$value['database'] : ''));
+        }
+        if (!isset($column['fallback'])) {
+            return '';
+        }
+        $said = $column['description'] ?? $column['fallback'];
+
+        return self::e(implode(' ', array_map(fn ($key) => $t((string) $key), is_array($said) ? $said : [$said])));
+    }
+
+    /** A usage in percent as a meter, in the tone of its thresholds (`warning`, `critical`), what it uses of its total when it has them. */
+    private static function usage(array $column, float $value, array $item, string $language, \Closure $t): string
+    {
+        $usage = (array) ($column['usage'] ?? []);
+        $warning = (float) ($usage['warning'] ?? 70);
+        $critical = (float) ($usage['critical'] ?? 90);
+        $tone = $value >= $critical ? 'danger' : ($value >= $warning ? 'warning' : 'success');
+        $used = isset($usage['used']) ? $item[$usage['used']] ?? null : null;
+        $total = isset($usage['total']) ? $item[$usage['total']] ?? null : null;
+        $unit = (string) ($usage['unit'] ?? 'unit_mb');
+        $percent = self::upTo($value, $language, 1).' %';
+        $text = is_numeric($used) && is_numeric($total) ? $t('usage_of', [$t($unit, [self::number($used, $language, 0)]), $t($unit, [self::number($total, $language, 0)])]) : $percent;
+        $e = fn (float $n) => rtrim(rtrim(number_format($n, 2, '.', ''), '0'), '.');
+
+        return '<span class="w4os-usage w4os-tone-'.$tone.'" title="'.self::e($percent).'"><meter min="0" max="100" low="'.$e($warning).'" high="'.$e($critical).'" optimum="0" value="'.$e($value).'"></meter>'
+            .'<span class="w4os-usage-text">'.self::e($text).'</span></span>';
+    }
+
+    /** An avatar by its name, with its picture and a link to its profile, as the site knows it (`avatar`); its UUID otherwise. */
+    private static function avatar(string $uuid, array $options): string
+    {
+        $avatar = isset($options['avatar']) && $options['avatar'] instanceof \Closure ? ($options['avatar'])($uuid) : null;
+        if (!is_array($avatar) || (string) ($avatar['name'] ?? '') === '') {
+            return self::e($uuid);
+        }
+        $name = self::e((string) $avatar['name']);
+        $page = (string) ($avatar['profilePage'] ?? '');
+        $picture = isset($options['picture']) && $options['picture'] instanceof \Closure ? ($options['picture'])(is_scalar($avatar['profileImage'] ?? null) && $avatar['profileImage'] !== '' ? (string) $avatar['profileImage'] : null, 'person', (string) $avatar['name']) : '';
+
+        return '<span class="w4os-who">'.$picture.'<span>'.($page === '' ? $name : '<a href="'.self::e($page).'">'.$name.'</a>').'</span></span>';
+    }
+
+    /** A text that counts, in the plural of the language when the engine has one (%d prims), its number said as the others (2,150 prims). */
+    private static function counted(string $key, int $n, string $language, \Closure $t): string
+    {
+        $text = class_exists(\W4OS\Engine\I18n\Catalog::class) && isset(\W4OS\Engine\I18n\Catalog::SINGULARS[$key]) ? \W4OS\Engine\I18n\Catalog::plural($language, $key, $n) : $t($key);
+
+        return str_contains($text, '%d') ? sprintf(str_replace('%d', '%s', $text), self::number($n, $language, 0)) : $t($key, [self::number($n, $language, 0)]);
+    }
+
+    /** An area (m²) in the unit the engine says it in (km²), else in m². */
+    private static function area(float $m2, string $language, \Closure $t): string
+    {
+        if (!class_exists(\W4OS\Engine\Text\Units::class)) {
+            return self::number($m2, $language, 0)."\u{00A0}m²";
+        }
+        [$value, $unit, $decimals] = \W4OS\Engine\Text\Units::area($m2);
+
+        return $t($unit, [self::upTo($value, $language, $decimals)]);
+    }
+
+    /** A number in the language of the page with at most these decimals (95, 75.5). */
+    private static function upTo(float $value, string $language, int $decimals): string
+    {
+        $format = new \NumberFormatter(str_replace('-', '_', $language), \NumberFormatter::DECIMAL);
+        $format->setAttribute(\NumberFormatter::MAX_FRACTION_DIGITS, max(0, $decimals));
+
+        return (string) $format->format($value);
     }
 
     /**
