@@ -29,9 +29,10 @@ final class Assets
     {
         $layer = $client === 'viewer' ? 'viewer' : 'web';
 
+        // The teleport links and the lists with the detail of their item (a search's results) can be on any page: theirs always
         return [
-            'css' => [...TeleportLink::ASSETS['css'], ...self::PAGE['css'], ...self::PAGE[$layer]['css']],
-            'js' => TeleportLink::ASSETS['js'],
+            'css' => [...TeleportLink::ASSETS['css'], ...ListDetailView::ASSETS['css'], ...self::PAGE['css'], ...self::PAGE[$layer]['css']],
+            'js' => [...TeleportLink::ASSETS['js'], ...ListDetailView::ASSETS['js']],
         ];
     }
 }

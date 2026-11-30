@@ -10,11 +10,11 @@ function page_css(string $client): string
 }
 
 describe('the files of every page', function () {
-    test('the teleport links, the common style of the views, then the one of the client alone', function () {
+    test('the teleport links, the lists with the detail of their item (a search\'s results), the common style of the views, then the one of the client alone', function () {
         expect(Assets::page('browser'))->toBe([
-            'css' => [...TeleportLink::ASSETS['css'], 'css/views.css', 'css/views.web.css'],
-            'js' => TeleportLink::ASSETS['js'],
-        ])->and(Assets::page('viewer')['css'])->toBe([...TeleportLink::ASSETS['css'], 'css/views.css', 'css/views.viewer.css']);
+            'css' => [...TeleportLink::ASSETS['css'], 'css/list.css', 'css/views.css', 'css/views.web.css'],
+            'js' => [...TeleportLink::ASSETS['js'], 'js/list-detail.js'],
+        ])->and(Assets::page('viewer')['css'])->toBe([...TeleportLink::ASSETS['css'], 'css/list.css', 'css/views.css', 'css/views.viewer.css']);
     });
 
     test('a viewer never loads the style of a browser, a browser never the one of a viewer', function () {
@@ -40,7 +40,7 @@ describe('the style of what the views draw', function () {
     });
 
     test('the visit from another grid: a callout, its frame on the web alone', function () {
-        expect(page_css('viewer'))->toContain('.w4os-callout { margin: 1.5rem 0; }')->not->toContain('border-inline-start: 4px')
+        expect(page_css('viewer'))->toContain('.w4os-callout { margin: 1.5rem 0; }')->not->toMatch('/\\.w4os-callout \\{[^}]*border-inline-start: 4px/')
             ->and(page_css('browser'))->toContain('.w4os-callout { padding: 1rem 1.25rem;');
     });
 
