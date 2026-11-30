@@ -24,7 +24,7 @@ describe('a list of the contract', function () {
 
         expect($contract->listOf('posts')['texts'])->toBe(['title' => 'flux_title', 'menu' => 'flux_menu', 'placeholder' => 'flux_search', 'empty' => 'flux_empty', 'count' => 'posts_count'])
             // The pages of one of its items, as the engine says them, each with the access of its operation
-            ->and($contract->listOf('avatars')['pages']['edit'])->toMatchArray(['label' => 'action_edit', 'title' => 'profile_title', 'operation' => 'updateAvatar', 'after' => 'stay', 'back' => ['to' => 'list', 'label' => 'avatars_menu']])
+            ->and($contract->listOf('avatars')['pages']['edit'])->toMatchArray(['label' => 'action_edit', 'title' => 'profile_title', 'operation' => 'updateAvatar', 'after' => 'back', 'back' => ['to' => 'list', 'label' => 'avatars_menu']])
             ->and($contract->listOf('avatars')['pages']['mine'])->toMatchArray(['label' => 'edit_profile', 'own' => true, 'after' => 'profile', 'back' => ['to' => 'profile', 'label' => 'profile_title']])
             ->and($contract->listOf('avatars')['pages']['mine']['access'])->toMatchArray(['self' => true])
             ->and(array_keys($contract->listOf('simulators')['pages']))->toBe(['edit'])
