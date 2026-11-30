@@ -62,6 +62,9 @@ describe('the admin of a site', function () {
             // The dashboard with what it shows, as the engine says it: its notices, its cards
             ->and(array_keys($admin['pages'][0]['parts'][0]))->toBe(['kind', 'notices', 'cards'])
             ->and(array_column($admin['pages'][0]['parts'][0]['cards'], 'kind'))->toBe(['block', 'block', 'count', 'count', 'counts', 'rows'])
+            // How every page of settings shows its sections: as tabs; none said (an engine of before): null
+            ->and($admin['sections'])->toBe('tabs')
+            ->and((new Contract(['paths' => []] + ['x-admin' => ['pages' => []]]))->adminOf()['sections'])->toBeNull()
             // A contract that says none (an engine of before): no page, the bridge has nothing to draw from it
             ->and((new Contract(['paths' => []] + ['x-admin' => ['pages' => 'x']]))->adminOf()['pages'])->toBe([]);
     });
@@ -122,7 +125,8 @@ describe('the admin of a site', function () {
             // Everything seen: the tree as it is
             ->and(AdminMenu::of($pages, static fn (array $part): bool => true))->toBe($pages)
             // A page that keeps a part of several keeps only that one
-            ->and($settings['grid']['children'])->toBe([['name' => 'connection', 'label' => 'admin_connection', 'parts' => [['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]]]])
+            ->and($settings['grid']['children'])->toBe([['name' => 'connection', 'label' => 'admin_connection', 'parts' => [['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]]],
+                ['name' => 'info', 'label' => 'settings_menu_grid_info', 'parts' => [['kind' => 'settings', 'group' => 'gridinfo']]]])
             // A page with nothing of its own left keeps its children: a heading over them
             ->and($settings['regions'])->toBe(['name' => 'regions', 'label' => 'regions_title', 'children' => [['name' => 'map', 'label' => 'settings_menu_map', 'parts' => [['kind' => 'settings', 'group' => 'map']]]]])
             // The site keeps what it has of settings: how the teleport links are written
@@ -137,11 +141,12 @@ describe('the admin of a site', function () {
             ->and(AdminMenu::where($pages, ['kind' => 'list', 'type' => 'simulators']))->toBe('simulators')
             ->and(AdminMenu::where($pages, ['kind' => 'settings', 'group' => 'search']))->toBe('services/search')
             ->and(AdminMenu::where($pages, ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]))->toBe('grid/connection')
-            ->and(AdminMenu::where($pages, ['kind' => 'settings', 'group' => 'grid', 'sections' => ['avatars']]))->toBe('avatars/settings')
+            ->and(AdminMenu::where($pages, ['kind' => 'settings', 'group' => 'grid', 'sections' => ['avatars']]))->toBe('grid')
             ->and(AdminMenu::where($pages, ['kind' => 'site', 'section' => 'helpers']))->toBe('services/helpers')
             ->and(AdminMenu::where($pages, ['kind' => 'list', 'type' => 'nothing']))->toBeNull()
             ->and(AdminMenu::at($pages, 'regions'))->toBe([['kind' => 'list', 'type' => 'regions']])
-            ->and(array_column(AdminMenu::at($pages, 'avatars/settings'), 'kind'))->toBe(['settings', 'settings', 'site'])
+            ->and(AdminMenu::at($pages, 'avatars/settings'))->toBe([['kind' => 'settings', 'group' => 'avatars']])
+            ->and(AdminMenu::at($pages, 'site'))->toBe([['kind' => 'site', 'section' => 'avatars'], ['kind' => 'bridge']])
             ->and(AdminMenu::at($pages, 'services'))->toBe([])
             ->and(AdminMenu::at($pages, 'services/nothing'))->toBe([]);
     });

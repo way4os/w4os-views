@@ -356,10 +356,11 @@ final class Contract
      * The admin of a site, as the contract says it (`x-admin`): `pages`, the pages of its menu in their order (AdminMenu), and
      * `site`, the form of the settings the site has of its own (siteFormOf()), and `notices`, the operation that gives what every
      * page of the admin shows in the place the site has for its notices (its `method`, its `path` under the grid, as a client of
-     * the engine takes it; Notice::listed() reads its answer), null for an engine that has none. An engine that does not say the
-     * admin yet: its own (Api\Admin::document()); none: no page.
+     * the engine takes it; Notice::listed() reads its answer), null for an engine that has none; `sections`, how every page of
+     * settings shows its sections (`tabs`: each a tab under its title), null when it does not say. An engine that does not say
+     * the admin yet: its own (Api\Admin::document()); none: no page.
      *
-     * @return array{pages: list<array<string,mixed>>, site: ?array<string,mixed>, notices: ?array{operation: string, method: string, path: string}}
+     * @return array{pages: list<array<string,mixed>>, site: ?array<string,mixed>, notices: ?array{operation: string, method: string, path: string}, sections: ?string}
      */
     public function adminOf(): array
     {
@@ -372,7 +373,8 @@ final class Contract
             'path' => (string) preg_replace('#^/grids/\{grid\}#', '', (string) $admin['notices']['path']),
         ] : null;
 
-        return ['pages' => $pages, 'site' => is_array($admin['site'] ?? null) ? $admin['site'] : null, 'notices' => $notices];
+        return ['pages' => $pages, 'site' => is_array($admin['site'] ?? null) ? $admin['site'] : null, 'notices' => $notices,
+            'sections' => is_string($admin['sections'] ?? null) ? $admin['sections'] : null];
     }
 
     /**
