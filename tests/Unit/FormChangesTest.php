@@ -63,3 +63,70 @@ describe('the changes of a posted form', function () {
             ->and(FormView::of(['fields' => [$field]], ['welcomePage' => ['way' => 'url', 'url' => 'https://other.example.org/s'] + $unset], null, true, 200)->values['welcomePage']['way'])->toBe('url');
     });
 });
+
+describe('a field shown disabled', function () {
+    // An item with a value in every field, as the engine reads it
+    $item = static function (array $form): array {
+        $values = [];
+        foreach ($form['fields'] as $field) {
+            $values[$field['name']] = match ($field['type'] ?? '') {
+                'boolean' => true,
+                'integer', 'number' => 3,
+                'web-address', 'value' => ['way' => 'url', 'url' => 'https://other.example.org/page', 'path' => '', 'base' => ''],
+                'connection-string' => ['host' => 'db.example.org', 'port' => 3306, 'database' => 'grid', 'user' => 'opensim'],
+                'checkboxes' => ['a'],
+                default => ! empty($field['multiple']) ? ['a'] : 'set',
+            };
+        }
+
+        return $values;
+    };
+
+    test('is never changed by a form posted without it, on every form of settings: read only, locked, or forced on', function () use ($item) {
+        $changed = [];
+        foreach (W4OS\Engine\Models\GridSettings::groups() as $group) {
+            $form = (new W4OS\Views\Contract(contract()))->settingsOf($group);
+            $view = FormView::of($form, $item($form), null, true, 250);
+            // Every field it changes locked, none posted: nothing changes
+            $locked = array_fill_keys(array_column($view->fields, 'name'), ['reason' => ['code' => 'locked-setting']]);
+            $view->changes([], $locked) === [] || $changed[$group] = $view->changes([], $locked);
+            // What it shows read only is never among its changes
+            array_intersect_key($view->changes([]), array_flip(array_column($view->shown, 'name'))) === [] || $changed["$group shown"] = true;
+        }
+
+        expect($changed)->toBe([]);
+    });
+
+    test('locked, is changed only when posted (its padlock opened it), with its unlock', function () {
+        $view = FormView::of(['fields' => [['name' => 'gridName', 'type' => 'string', 'access' => ['edit' => ['manager'], 'level' => 200]], ['name' => 'welcomeMessage', 'type' => 'text', 'access' => ['edit' => ['manager'], 'level' => 200]]]], ['gridName' => 'Play Grid', 'welcomeMessage' => 'Hi'], null, true, 250);
+        $locked = ['gridName' => ['reason' => ['code' => 'locked-setting']]];
+
+        expect($view->changes(['welcomeMessage' => 'Hello'], $locked))->toBe(['welcomeMessage' => 'Hello'])
+            ->and($view->changes(['gridName' => null, 'welcomeMessage' => 'Hi'], $locked))->toBe([])
+            ->and($view->changes(['gridName' => 'Other Grid', 'welcomeMessage' => 'Hi'], $locked))->toBe(['gridName' => 'Other Grid', 'unlock' => ['gridName']])
+            ->and($view->changes(['gridName' => 'Play Grid', 'welcomeMessage' => 'Hi'], $locked))->toBe([]);
+    });
+
+    test('forced on (the search engine for the web search page of the helpers), is never sent off', function () {
+        $form = ['fields' => [
+            ['name' => 'provide', 'type' => 'boolean', 'access' => ['edit' => ['manager'], 'level' => 200], 'forcedOn' => ['condition' => ['webSearchUrl.way' => ['helpers']], 'reason' => 'search_engine_required']],
+            ['name' => 'webSearchUrl', 'type' => 'value', 'readOnly' => true],
+        ]];
+        $helpers = FormView::of($form, ['provide' => true, 'webSearchUrl' => ['way' => 'helpers']], null, true, 250);
+        $elsewhere = FormView::of($form, ['provide' => true, 'webSearchUrl' => ['way' => 'url', 'url' => 'https://search.example.org/']], null, true, 250);
+
+        expect(FormView::forced($form['fields'][0], $helpers->item))->toBeTrue()
+            ->and($helpers->changes([]))->toBe([])
+            ->and($elsewhere->changes([]))->toBe(['provide' => false]);
+    });
+});
+
+describe('the whole address of a web address', function () {
+    test('none chosen, is the one used all the same (its default)', function () {
+        $field = ['name' => 'aboutPage', 'type' => 'web-address'];
+
+        expect(FormView::finalUrl($field, ['way' => '', 'url' => '', 'default' => 'https://play.example.org']))->toBe('https://play.example.org')
+            ->and(FormView::finalUrl($field, ['way' => '', 'url' => '']))->toBe('')
+            ->and(FormView::finalUrl($field, ['way' => 'url', 'url' => 'https://other.example.org/about', 'default' => 'https://play.example.org']))->toBe('https://other.example.org/about');
+    });
+});

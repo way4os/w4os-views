@@ -86,11 +86,11 @@ describe('the admin of a site', function () {
     test('keeps of a form the sections a part names, in the order it names them', function () {
         $contract = new Contract(contract());
         $grid = $contract->settingsOf('grid');
-        $part = Contract::sections($grid, ['links', 'grid']);
+        $part = Contract::sections($grid, ['links', 'robust']);
         $site = Contract::sections($contract->siteFormOf(), ['helpers']);
 
-        expect(array_column($part['groups'], 'name'))->toBe(['links', 'grid'])
-            ->and(array_values(array_unique(array_column($part['fields'], 'group'))))->toBe(['links', 'grid'])
+        expect(array_column($part['groups'], 'name'))->toBe(['links', 'robust'])
+            ->and(array_values(array_unique(array_column($part['fields'], 'group'))))->toBe(['links', 'robust'])
             ->and(array_column($site['fields'], 'name'))->toBe(['helpersUrl'])
             // None named: the whole form
             ->and(Contract::sections($grid, []))->toBe($grid);
@@ -99,16 +99,16 @@ describe('the admin of a site', function () {
     test('the form of a part has its sections only, its one section named as the part says on that page', function () {
         $contract = new Contract(contract());
         $grid = $contract->settingsOf('grid');
-        $named = Contract::partForm($grid, ['kind' => 'settings', 'group' => 'grid', 'sections' => ['avatars'], 'label' => 'settings_menu_grid']);
+        $named = Contract::partForm($grid, ['kind' => 'settings', 'group' => 'grid', 'sections' => ['services'], 'label' => 'settings_menu_grid']);
         $site = Contract::partForm($contract->siteFormOf(), ['kind' => 'site', 'section' => 'avatars', 'label' => 'admin_site']);
 
-        expect($named['groups'])->toBe([['name' => 'avatars', 'label' => 'settings_menu_grid']])
-            ->and(array_unique(array_column($named['fields'], 'group')))->toBe(['avatars'])
+        expect($named['groups'])->toBe([['name' => 'services', 'label' => 'settings_menu_grid']])
+            ->and(array_unique(array_column($named['fields'], 'group')))->toBe(['services'])
             ->and($site['groups'])->toBe([['name' => 'avatars', 'label' => 'admin_site']])
             // No name of its own: the one of its form; several sections: each keeps its own
-            ->and(Contract::partForm($grid, ['kind' => 'settings', 'group' => 'grid', 'sections' => ['avatars']]))->toBe(Contract::sections($grid, ['avatars']))
-            ->and(array_column(Contract::partForm($grid, ['kind' => 'settings', 'group' => 'grid', 'sections' => ['links', 'grid'], 'label' => 'admin_site'])['groups'], 'label'))
-                ->toBe(array_column(Contract::sections($grid, ['links', 'grid'])['groups'], 'label'))
+            ->and(Contract::partForm($grid, ['kind' => 'settings', 'group' => 'grid', 'sections' => ['services']]))->toBe(Contract::sections($grid, ['services']))
+            ->and(array_column(Contract::partForm($grid, ['kind' => 'settings', 'group' => 'grid', 'sections' => ['links', 'robust'], 'label' => 'admin_site'])['groups'], 'label'))
+                ->toBe(array_column(Contract::sections($grid, ['links', 'robust'])['groups'], 'label'))
             ->and(Contract::partForm($grid, ['kind' => 'settings', 'group' => 'grid']))->toBe($grid);
     });
 
@@ -125,8 +125,7 @@ describe('the admin of a site', function () {
             // Everything seen: the tree as it is
             ->and(AdminMenu::of($pages, static fn (array $part): bool => true))->toBe($pages)
             // A page that keeps a part of several keeps only that one
-            ->and($settings['grid']['children'])->toBe([['name' => 'connection', 'label' => 'admin_connection', 'parts' => [['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]]],
-                ['name' => 'info', 'label' => 'settings_menu_grid_info', 'parts' => [['kind' => 'settings', 'group' => 'gridinfo']]]])
+            ->and($settings['grid']['children'])->toBe([['name' => 'connection', 'label' => 'admin_connection', 'parts' => [['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]]]])
             // A page with nothing of its own left keeps its children: a heading over them
             ->and($settings['regions'])->toBe(['name' => 'regions', 'label' => 'regions_title', 'children' => [['name' => 'map', 'label' => 'settings_menu_map', 'parts' => [['kind' => 'settings', 'group' => 'map']]]]])
             // The site keeps what it has of settings: how the teleport links are written
@@ -141,7 +140,7 @@ describe('the admin of a site', function () {
             ->and(AdminMenu::where($pages, ['kind' => 'list', 'type' => 'simulators']))->toBe('simulators')
             ->and(AdminMenu::where($pages, ['kind' => 'settings', 'group' => 'search']))->toBe('services/search')
             ->and(AdminMenu::where($pages, ['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]))->toBe('grid/connection')
-            ->and(AdminMenu::where($pages, ['kind' => 'settings', 'group' => 'grid', 'sections' => ['avatars']]))->toBe('grid')
+            ->and(AdminMenu::where($pages, ['kind' => 'settings', 'group' => 'gridinfo']))->toBe('grid')
             ->and(AdminMenu::where($pages, ['kind' => 'site', 'section' => 'helpers']))->toBe('services/helpers')
             ->and(AdminMenu::where($pages, ['kind' => 'list', 'type' => 'nothing']))->toBeNull()
             ->and(AdminMenu::at($pages, 'regions'))->toBe([['kind' => 'list', 'type' => 'regions']])

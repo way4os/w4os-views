@@ -111,18 +111,21 @@ final readonly class FormView
     /**
      * What a posted form changes: the fields the viewer changes whose value is not the item's (a password only when one is typed, a
      * box left unchecked when the engine does not know the value), the ones whose condition the values posted do not meet left out.
+     * A field a form shows disabled is never posted, so never changed: one locked (`$locked`, meta.locked of the engine) is a change
+     * only when it is posted (its padlock opened it), sent with its `unlock`; one that must stay on now (forced()) never is.
      *
      * @param array<string,mixed> $posted the data posted
+     * @param array<string,mixed> $locked the fields locked now, by name (meta.locked)
      * @return array<string,mixed>
      */
-    public function changes(array $posted): array
+    public function changes(array $posted, array $locked = []): array
     {
         $changes = [];
         // The conditions met by the values posted, the item's for what is not posted
         $values = array_intersect_key($posted, array_flip(array_column($this->fields, 'name'))) + $this->item;
         foreach ($this->fields as $field) {
             $name = $field['name'];
-            if (! self::met($field, $values)) {
+            if (! self::met($field, $values) || self::forced($field, $this->item) || (isset($locked[$name]) && ($posted[$name] ?? null) === null)) {
                 continue;
             }
             $before = $this->item[$name] ?? null;
@@ -184,8 +187,21 @@ final readonly class FormView
             };
             $same || $changes[$name] = $value;
         }
+        $opened = array_keys(array_intersect_key($changes, $locked));
 
-        return $changes;
+        return $opened === [] ? $changes : $changes + ['unlock' => $opened];
+    }
+
+    /**
+     * Whether a field must stay on now (`forcedOn`: its condition met by the item, the search engine while the web search page is
+     * the helpers'): shown on and disabled, its `reason` said under it.
+     *
+     * @param array<string,mixed> $field
+     * @param array<string,mixed> $item
+     */
+    public static function forced(array $field, array $item): bool
+    {
+        return isset($field['forcedOn']['condition']) && self::met(['condition' => (array) $field['forcedOn']['condition']], $item);
     }
 
     /**
@@ -243,13 +259,18 @@ final readonly class FormView
     /**
      * The whole address a web address gives (a field `web-address`), as a form shows it under the field while its way is chosen:
      * the base of the helpers and the path under it (theirs for the page without one), the page of the site or the address of
-     * another server as they are; empty for none. `base` is the one the engine reads with the value.
+     * another server as they are; none chosen, the one used all the same (`default`), else empty. `base` is the one the engine reads
+     * with the value.
      *
      * @param array<string,mixed> $field
      * @param array<string,mixed> $value the value as read (way, url, path, base) or as posted (way, page, path, url)
      */
     public static function finalUrl(array $field, array $value): string
     {
+        // None chosen: the address used all the same (`default`: the site's registration, the site as the grid's web site)
+        if (in_array((string) ($value['way'] ?? ''), [''], true) && trim((string) ($value['url'] ?? '')) === '' && is_string($value['default'] ?? null)) {
+            return $value['default'];
+        }
         $chosen = self::webAddress($field, $value);
         if ($chosen['way'] === 'helpers') {
             $base = (string) ($value['base'] ?? '');
