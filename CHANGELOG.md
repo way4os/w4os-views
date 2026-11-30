@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- new (menu): UserMenu draws the menu of the visitor of the contract (x-menu) for every site
 - change (parts): the visit and the Connect steps with an empty title show none; none given, the catalog's
 - change (forms): an address not set, saved untouched with the way offered, stays not set
 - fix (forms): an address not set, posted with a way but no address, is no change
