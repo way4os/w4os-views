@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- new (notices): an action done the way chosen among the ones it offers (choices: Notice::request(), ActionView::chosen())
 - new (account): what the page of one's own avatar adds to its changes, a new email to confirm (AccountForm::itemSends())
 - new (profiles): the banner of a profile without its name as a title, for a page the site titles (ProfileHtml option title)
 - new (lists): every type of cell in ListHtml::cell(): role, status, area, size, usage, email, hop, database, group, dimensions, map, avatar, tag

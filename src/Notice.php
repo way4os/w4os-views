@@ -65,12 +65,13 @@ final class Notice
     /** Whether a line after the first one is a command: it starts with the name of one, in small letters. */
     /**
      * The request that does what a notice asks (its `action`: the restart of an instance), as a client of the engine sends it:
-     * its method, its path with the name of the instance, its body; null for an action that is not one of an instance.
+     * its method, its path with the name of the instance, its body with the way chosen (`choices`, ActionView::chosen()); null for
+     * an action that is not one of an instance.
      *
      * @param array<string,mixed> $action
      * @return ?array{method: string, path: string, data: array{type: string, attributes: array<string,mixed>}}
      */
-    public static function request(array $action): ?array
+    public static function request(array $action, ?string $choice = null): ?array
     {
         $path = (string) ($action['path'] ?? '');
         if (! str_contains($path, '{name}') || ($name = (string) ($action['name'] ?? '')) === '') {
@@ -78,7 +79,7 @@ final class Notice
         }
 
         return ['method' => (string) ($action['method'] ?? 'POST'), 'path' => str_replace('{name}', rawurlencode($name), $path),
-            'data' => ['type' => 'operations', 'attributes' => (array) ($action['attributes'] ?? [])]];
+            'data' => ['type' => 'operations', 'attributes' => (array) ($action['attributes'] ?? []) + ActionView::chosen($action, $choice)]];
     }
 
     /**

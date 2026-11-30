@@ -76,4 +76,16 @@ describe('a notice of a restart', function () {
             ->and(Notice::allows($action, 100))->toBeFalse()
             ->and(Notice::request(['path' => '/x'] + $action))->toBeNull();
     });
+
+    test('is done the way chosen among the ones it offers: when the avatars have left by default, at once when asked', function () use ($action) {
+        $choices = [['name' => 'wait', 'label' => 'restart_choice_wait', 'attributes' => ['now' => false], 'default' => true], ['name' => 'now', 'label' => 'restart_choice_now', 'attributes' => ['now' => true]]];
+        $offered = ['choices' => $choices] + $action;
+
+        expect(Notice::request($offered, 'now')['data']['attributes'])->toBe(['simulators' => true, 'robust' => false, 'now' => true])
+            ->and(Notice::request($offered)['data']['attributes'])->toBe(['simulators' => true, 'robust' => false, 'now' => false])
+            // A way it does not offer: its default, never what is posted
+            ->and(Notice::request($offered, 'later')['data']['attributes'])->toBe(['simulators' => true, 'robust' => false, 'now' => false])
+            ->and(W4OS\Views\ActionView::chosen($action, 'now'))->toBe([])
+            ->and(W4OS\Views\ActionView::of(['name' => 'restart', 'ask' => 'ask_restart_instance', 'choices' => $choices])->choices)->toBe($choices);
+    });
 });
