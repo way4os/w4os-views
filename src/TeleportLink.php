@@ -59,6 +59,58 @@ final class TeleportLink
     private const ICON_OF = ['teleport' => 'go', 'addgrid' => 'add', 'map' => 'map', 'copy' => 'copy'];
 
     /**
+     * A teleport link of a place as the engine gives it (its `place` of a destination: the links of each client), the same on every
+     * site: its links named in the language of the page ($t, the keys the engine gives), its text the one given else the name of
+     * the place (its region; a grid alone, its address), the client the server told; html() for the rest.
+     *
+     * @param array<string,mixed> $place the place the engine gives for the destination (its `browser` and `viewer` links, `tpUri`)
+     * @param \Closure(string $key, list<scalar> $vars = []): string $t the text of a key of the catalog
+     * @param ?list<string> $only the actions kept
+     */
+    public static function of(array $place, string $destination, ?string $label, string $client, \Closure $t, ?string $html = null, ?string $prefer = null, ?array $only = null): string
+    {
+        $links = [];
+        foreach (self::CLIENTS as $for) {
+            $links[$for] = array_map(fn ($link) => is_array($link) ? ['label' => $t((string) ($link['label'] ?? ''))] + $link : $link, (array) ($place[$for] ?? []));
+        }
+        $text = trim((string) $label) !== '' ? (string) $label : self::placeName((string) ($place['tpUri'] ?? $destination));
+
+        return self::html($links, $text, $client, ['more' => $t('tp_more'), 'copied' => $t('copied')], self::viewerPattern(), $html, $prefer, $only);
+    }
+
+    /**
+     * The address of a grid to give a viewer (its login URI, a gatekeeper): the address as code, a teleport link of it (of()) whose
+     * actions are the ones kept (add the grid and copy by default; copy alone under a button that adds the grid, or for an address
+     * to paste in a map).
+     *
+     * @param array<string,mixed> $place the place the engine gives for the address
+     * @param list<string> $only
+     */
+    public static function address(array $place, string $uri, string $client, \Closure $t, string $prefer = 'addgrid', array $only = ['addgrid', 'copy']): string
+    {
+        return $uri === '' ? '' : '<span class="w4os-uri-field">'.self::of($place, $uri, $uri, $client, $t, '<code class="w4os-login-uri">'.self::e($uri).'</code>', $prefer, $only).'</span>';
+    }
+
+    /** The name a place is shown by: its region (host:port/Region/x/y/z, host:port:Region), a grid alone its address. */
+    public static function placeName(string $uri): string
+    {
+        $uri = preg_replace('#^[a-z]+://#i', '', trim($uri)) ?? '';
+        if (preg_match('#^[^/:]+:\d+[/:]([^/]+)#', $uri, $m) === 1) {
+            return rawurldecode($m[1]);
+        }
+
+        return rtrim(explode('/', $uri)[0], ':');
+    }
+
+    /** The user agents of the viewers as the engine knows them (Destination::VIEWER_PATTERN), for the script of a page. */
+    public static function viewerPattern(): string
+    {
+        $pattern = defined('\W4OS\Engine\Hypergrid\Destination::VIEWER_PATTERN') ? (string) constant('\W4OS\Engine\Hypergrid\Destination::VIEWER_PATTERN') : '/SecondLife|OpenSim|Firestorm/i';
+
+        return trim((string) preg_replace('#^/(.*)/[a-z]*$#s', '$1', $pattern));
+    }
+
+    /**
      * @param array{browser?: list<array{action?:string,format?:int,link:string,label:string}>, viewer?: list<array{action?:string,format?:int,link:string,label:string}>} $links
      * @param array{more?: string, copied?: string} $texts
      * @param string|null $html the content of the main link in place of its label, markup the caller has escaped (a picture and

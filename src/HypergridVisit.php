@@ -50,4 +50,31 @@ final class HypergridVisit
 
         return $last === null ? '' : ($names === [] ? $last : sprintf($or, implode(', ', $names), $last));
     }
+
+    /**
+     * The visit as a callout, the same on every site: what to do (the grids named, when the site names some), the address to enter
+     * in the map or the search of a viewer (to copy, nothing else: it is pasted in a map), the link that takes a viewer there (its
+     * teleports and its map: a visitor comes by hypergrid, the grid is not theirs to add); nothing without a visit.
+     *
+     * @param ?array{address: string, examples: string} $visit of()
+     * @param array<string,mixed> $place the place the engine gives for its address (TeleportLink::of())
+     * @param \Closure(string $key, list<scalar> $vars = []): string $t the text of a key of the catalog
+     * @param string $title its title, the catalog's by default; $level the level of its title (h2 to h6)
+     */
+    public static function html(?array $visit, array $place, string $client, \Closure $t, string $title = '', string $level = 'h2'): string
+    {
+        if ($visit === null) {
+            return '';
+        }
+        $level = preg_match('/^h[1-6]$/', $level) === 1 ? $level : 'h2';
+        $e = fn (string $text) => htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $text = $visit['examples'] !== '' ? $t('hg_visit_text_examples', [$visit['examples']]) : $t('hg_visit_text');
+
+        return '<aside class="w4os-callout w4os-hypergrid-visit">'
+            ."<$level class=\"w4os-callout-title\">".$e(trim($title) !== '' ? $title : $t('hg_visit_title'))."</$level>"
+            .'<p>'.$e($text).'</p>'
+            .'<p class="w4os-hypergrid-address">'.TeleportLink::address($place, $visit['address'], $client, $t, 'addgrid', ['copy']).'</p>'
+            .'<p class="w4os-hypergrid-go">'.TeleportLink::of($place, $visit['address'], $t('hg_visit_go'), $client, $t, null, 'teleport', ['teleport', 'map']).'</p>'
+            .'</aside>';
+    }
 }
