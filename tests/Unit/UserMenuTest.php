@@ -36,7 +36,11 @@ describe('the menu of the visitor', function () {
         // Registration closed: no Register
         expect(user_menu_lines(user_menu(['signedIn' => false], ['register' => null])))->toBe(['[log_in] /login', '  [forgot_title] /forgot_password'])
             // An account without an avatar: its name, no profile to lead to, Logout under it, no Edit profile
-            ->and(user_menu_lines(user_menu(['signedIn' => true, 'name' => 'ada', 'avatar' => false], ['profile' => null])))->toBe(['ada -', '  [logout] /account/logout'])
+            ->and(user_menu_lines(user_menu(['signedIn' => true, 'name' => 'ada', 'avatar' => false], ['profile' => null])))->toBe(['ada -', '  [register_title] /register', '  [logout] /account/logout'])
+            // Registration closed: no avatar to make there
+            ->and(user_menu_lines(user_menu(['signedIn' => true, 'name' => 'ada', 'avatar' => false], ['profile' => null, 'register' => null])))->toBe(['ada -', '  [logout] /account/logout'])
+            // The conditions a site offers on its own items, as the engine lists them
+            ->and(array_column((new Contract(contract()))->menuOf()['conditions'], 'name'))->toBe(['signedIn', 'avatar', 'level'])
             // No sign-in page and nothing under it: nothing
             ->and(user_menu(['signedIn' => false], ['login' => null, 'register' => null, 'forgot' => null]))->toBe([]);
     });

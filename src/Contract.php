@@ -301,16 +301,17 @@ final class Contract
     }
 
     /**
-     * The menu of the visitor (`x-menu`: its `pages` and its `items`), to draw with UserMenu::of(); the engine's own when the contract
-     * is of an engine of before that says none.
+     * The menu of the visitor (`x-menu`: its `pages`, the `conditions` an item may have, its `items`), to draw with UserMenu::of();
+     * the engine's own when the contract is of an engine of before that says none.
      *
-     * @return array{pages: array<string,string>, items: list<array<string,mixed>>}
+     * @return array{pages: array<string,string>, conditions: list<array<string,mixed>>, items: list<array<string,mixed>>}
      */
     public function menuOf(): array
     {
         $said = $this->document['x-menu'] ?? (class_exists(\W4OS\Engine\Api\UserMenu::class) ? \W4OS\Engine\Api\UserMenu::document() : []);
 
-        return ['pages' => (array) ($said['pages'] ?? []), 'items' => array_values(array_filter((array) ($said['items'] ?? []), 'is_array'))];
+        return ['pages' => (array) ($said['pages'] ?? []), 'conditions' => array_values(array_filter((array) ($said['conditions'] ?? []), 'is_array')),
+            'items' => array_values(array_filter((array) ($said['items'] ?? []), 'is_array'))];
     }
 
     /** @param array<string,mixed> $x a form of `x-account` */
