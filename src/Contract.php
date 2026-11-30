@@ -388,7 +388,8 @@ final class Contract
         ] : null;
 
         return ['pages' => $pages, 'site' => is_array($admin['site'] ?? null) ? $admin['site'] : null, 'notices' => $notices,
-            'sections' => is_string($admin['sections'] ?? null) ? $admin['sections'] : null];
+            // How a tab shows the groups of its parts (page › sections, its tabs › headings): titles, or links; tabs for an engine of before
+            'headings' => is_string($admin['headings'] ?? null) ? $admin['headings'] : (($admin['sections'] ?? null) === 'tabs' ? 'tabs' : 'titles')];
     }
 
     /**

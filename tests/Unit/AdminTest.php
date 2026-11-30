@@ -62,9 +62,10 @@ describe('the admin of a site', function () {
             // The dashboard with what it shows, as the engine says it: its notices, its cards
             ->and(array_keys($admin['pages'][0]['parts'][0]))->toBe(['kind', 'notices', 'cards'])
             ->and(array_column($admin['pages'][0]['parts'][0]['cards'], 'kind'))->toBe(['block', 'block', 'count', 'count', 'counts', 'rows'])
-            // How every page of settings shows its sections: as tabs; none said (an engine of before): null
-            ->and($admin['sections'])->toBe('tabs')
-            ->and((new Contract(['paths' => []] + ['x-admin' => ['pages' => []]]))->adminOf()['sections'])->toBeNull()
+            // Page › sections (its tabs) › headings: inside a tab, plain titles; an engine of before that said tabs: tabs, none said: titles
+            ->and($admin['headings'])->toBe('titles')
+            ->and((new Contract(['paths' => []] + ['x-admin' => ['pages' => [], 'sections' => 'tabs']]))->adminOf()['headings'])->toBe('tabs')
+            ->and((new Contract(['paths' => []] + ['x-admin' => ['pages' => []]]))->adminOf()['headings'])->toBe('titles')
             // A contract that says none (an engine of before): no page, the bridge has nothing to draw from it
             ->and((new Contract(['paths' => []] + ['x-admin' => ['pages' => 'x']]))->adminOf()['pages'])->toBe([]);
     });
@@ -145,7 +146,8 @@ describe('the admin of a site', function () {
             ->and(AdminMenu::where($pages, ['kind' => 'list', 'type' => 'nothing']))->toBeNull()
             ->and(AdminMenu::at($pages, 'regions'))->toBe([['kind' => 'list', 'type' => 'regions']])
             ->and(AdminMenu::at($pages, 'avatars/settings'))->toBe([['kind' => 'settings', 'group' => 'avatars']])
-            ->and(AdminMenu::at($pages, 'site'))->toBe([['kind' => 'site', 'section' => 'avatars'], ['kind' => 'bridge']])
+            ->and(AdminMenu::at($pages, 'site'))->toBe([['kind' => 'site', 'section' => 'avatars', 'label' => 'admin_settings']])
+            ->and(AdminMenu::at($pages, 'site/platform'))->toBe([['kind' => 'bridge']])
             ->and(AdminMenu::at($pages, 'services'))->toBe([])
             ->and(AdminMenu::at($pages, 'services/nothing'))->toBe([]);
     });
