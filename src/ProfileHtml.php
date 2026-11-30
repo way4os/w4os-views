@@ -14,7 +14,8 @@ namespace W4OS\Views;
  * - `language`: the language of the page, for its dates (`en`);
  * - `picture`: Closure(?string $picture, ?string $default, string $name): string, the HTML of a picture at the site's addresses;
  * - `profile`: Closure(string $name): ?string, the address of the profile of another avatar on the site;
- * - `teleport`: Closure(string $link, string $label): string, the HTML of a teleport link (a plain link without it).
+ * - `teleport`: Closure(string $link, string $label): string, the HTML of a teleport link (a plain link without it);
+ * - `title`: false leaves the name out of the banner, for a page whose site shows it as its title (true by default).
  */
 final class ProfileHtml
 {
@@ -43,7 +44,7 @@ final class ProfileHtml
 
         return '<header class="profile-banner">'
             .(isset($options['picture']) ? ($options['picture'])($banner['picture'] ?? null, 'person', $name) : '')
-            .'<div class="profile-banner-text"><h1 class="block-title">'.htmlspecialchars($name).'</h1>'
+            .'<div class="profile-banner-text">'.(($options['title'] ?? true) === false ? '' : '<h1 class="block-title">'.htmlspecialchars($name).'</h1>')
             .($title === '' ? '' : '<p class="profile-meta"><span class="profile-title">'.htmlspecialchars($title).'</span></p>')
             .($labelled === '' ? '' : '<dl class="profile-details profile-banner-details">'.$labelled.'</dl>')
             .$bare.'</div></header>';

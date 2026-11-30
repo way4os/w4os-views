@@ -29,7 +29,9 @@ describe('the page of a profile as the engine gives it', function () {
             ->and($html)->toContain('<p class="profile-banner-bare">Resident</p>')
             // A profile that is not published: its name alone, the silhouette of a person
             ->and(ProfileHtml::banner(['name' => 'Ada Love', 'published' => false, 'banner' => ['picture' => null, 'title' => '', 'fields' => []]], $options))
-            ->toBe('<header class="profile-banner"><img src="/pictures/person.jpg" alt="Ada Love"><div class="profile-banner-text"><h1 class="block-title">Ada Love</h1></div></header>');
+            ->toBe('<header class="profile-banner"><img src="/pictures/person.jpg" alt="Ada Love"><div class="profile-banner-text"><h1 class="block-title">Ada Love</h1></div></header>')
+            // On a page the site titles by the name itself: no second title
+            ->and(ProfileHtml::banner($page, ['title' => false] + $options))->not->toContain('<h1')->toContain('<span class="profile-title">Mathematician</span>');
     });
 
     test('draws the fields of a section, each by its type: a text with its lines, a link, another avatar, boxes checked, a list', function () use ($options) {
