@@ -13,6 +13,12 @@ namespace W4OS\Views;
  */
 final class Assets
 {
+    /**
+     * The files of the views only an admin's page loads (its own look), never a public page; none today. Every other file of
+     * assets/ is in page(), for a browser or a viewer: a new one left out of both fails AssetsTest.
+     */
+    public const ADMIN = [];
+
     /** The style of what the views draw: the common files, then the ones of each client. */
     public const PAGE = [
         'css' => ['css/views.css'],

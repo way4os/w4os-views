@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- fix (assets): every file of the views loaded by Assets::page() or said the admin's, tested: none forgotten
 - change (dates): a short date-time without its year (Dates short, a column's format); a date in a list never on two lines
 - change (assets): the files of every page include the ones of the lists with their detail (a search's results)
 - new (menu): UserMenu draws the menu of the visitor of the contract (x-menu) for every site

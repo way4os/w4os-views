@@ -10,6 +10,19 @@ function page_css(string $client): string
 }
 
 describe('the files of every page', function () {
+    test('are every file of the views: none forgotten (a new one is in page(), for a browser or a viewer, or says it is the admin\'s)', function () {
+        $root = dirname(__DIR__, 2).'/assets/';
+        $files = [];
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS)) as $file) {
+            in_array($file->getExtension(), ['css', 'js'], true) && $files[] = substr((string) $file, strlen($root));
+        }
+        $loaded = array_merge(...array_values(Assets::page('browser')), ...array_values(Assets::page('viewer')));
+
+        expect(array_values(array_diff($files, $loaded, Assets::ADMIN)))->toBe([])
+            // And nothing listed that is not there
+            ->and(array_values(array_diff(array_unique($loaded), $files)))->toBe([]);
+    });
+
     test('the teleport links, the lists with the detail of their item (a search\'s results), the common style of the views, then the one of the client alone', function () {
         expect(Assets::page('browser'))->toBe([
             'css' => [...TeleportLink::ASSETS['css'], 'css/list.css', 'css/views.css', 'css/views.web.css'],
