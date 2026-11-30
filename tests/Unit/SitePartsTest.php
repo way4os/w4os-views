@@ -73,6 +73,10 @@ describe('the parts of a site as HTML', function () {
             // The grid in its viewer already: no button to add it
             ->not->toContain('w4os-add-grid-button')
             // Registration closed: the sign-in instead
-            ->and(StartSteps::html([['step' => 'avatar', 'state' => 'next']], ['signIn' => '/login'], $t))->toContain('href="/login"', '[log_in]');
+            ->and(StartSteps::html([['step' => 'avatar', 'state' => 'next']], ['signIn' => '/login'], $t))->toContain('href="/login"', '[log_in]')
+            // Its buttons the views' own, with the classes of the theme of the site
+            ->and($html)->toContain('<a class="w4os-button w4os-button-primary" href="/register">')
+            ->and(StartSteps::html(StartSteps::of(false, null), ['register' => '/register', 'uri' => 'yourgrid.org:8002', 'buttons' => ['primary' => 'wp-element-button', 'button' => 'is-style-outline']], $t))
+            ->toContain('<a class="w4os-button w4os-button-primary wp-element-button" href="/register">', 'class="w4os-button is-style-outline w4os-login-button"');
     });
 });

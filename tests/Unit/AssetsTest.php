@@ -34,7 +34,9 @@ describe('the style of what the views draw', function () {
     test('the steps of a newcomer: numbered, the one to do now filled, framed on the web alone', function () {
         expect(page_css('viewer'))->toContain('.w4os-start-steps {', '.w4os-start-step::before { content: counter(w4os-step);', '.w4os-start-step.is-done::before { content: "\2713";')
             ->not->toContain('.w4os-start-step.is-next { border:')
-            ->and(page_css('browser'))->toContain('.w4os-start-step.is-next { border: 2px solid var(--w4os-accent, currentColor); }');
+            ->and(page_css('browser'))->toContain('.w4os-start-step.is-next { border: 2px solid var(--w4os-accent, currentColor); }')
+            // The number of the step to do now seen without an accent too: on the colour of the text, never on its own colour
+            ->and(page_css('browser'))->toContain('.w4os-start-step.is-next::before { background: var(--w4os-accent, CanvasText); border-color: var(--w4os-accent, CanvasText); color: Canvas; }');
     });
 
     test('the visit from another grid: a callout, its frame on the web alone', function () {

@@ -2,6 +2,13 @@
    the text and of the page (Canvas), the accent of the site (--w4os-accent) else the text's. Its frames in a browser:
    views.web.css; smaller in a viewer: views.viewer.css. A theme dresses it over it. */
 
+/* A link as a button (Link: button, primary), the one to click first filled: the views' own look, without weight (:where) so that
+   the class a theme gives its buttons wins over it */
+:where(.w4os-button) { display: inline-block; padding: .45em 1em; border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: .4em; line-height: 1.3; text-align: center; }
+a:where(.w4os-button) { text-decoration: none; }
+:where(.w4os-button-primary) { background: var(--w4os-accent, CanvasText); border-color: var(--w4os-accent, CanvasText); }
+a:where(.w4os-button-primary) { color: Canvas; }
+
 /* The login URI of a grid (TeleportLink::address()): its address as code, the text of the link, broken anywhere where it is narrow */
 .w4os-uri-field .w4os-login-uri { color: inherit; }
 .w4os-start-uri .w4os-login-uri, .w4os-hypergrid-address .w4os-login-uri { overflow-wrap: anywhere; }
@@ -15,7 +22,8 @@
 .w4os-start-step { counter-increment: w4os-step; position: relative; margin: 0; padding: .75rem 1rem .75rem 3.25rem; min-height: 3.2rem; }
 .w4os-start-step::before { content: counter(w4os-step); position: absolute; left: 1rem; top: .8rem; width: 1.6rem; height: 1.6rem; display: grid; place-items: center; border-radius: 50%; border: 2px solid color-mix(in srgb, currentColor 45%, transparent); font-weight: bold; font-size: .9rem; }
 .w4os-start-step p { margin: .5rem 0 0; }
-.w4os-start-step.is-next::before { background: var(--w4os-accent, currentColor); border-color: var(--w4os-accent, currentColor); color: Canvas; }
+/* The number of the one to do now on the accent, else on the colour of the text of the page (its own colour is Canvas) */
+.w4os-start-step.is-next::before { background: var(--w4os-accent, CanvasText); border-color: var(--w4os-accent, CanvasText); color: Canvas; }
 .w4os-start-step.is-done::before { content: "\2713"; border-color: var(--w4os-accent, currentColor); color: var(--w4os-accent, currentColor); }
 .w4os-start-step:is(.is-done, .is-todo) > *, .w4os-start-step:is(.is-done, .is-todo)::before { opacity: .7; }
 /* A step whose menu is open (a teleport link) shown whole, its menu over what follows */

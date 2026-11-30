@@ -35,10 +35,11 @@ final class StartSteps
      * link that does it, the one to do now standing out, the ones done marked.
      *
      * @param list<array{step: string, state: string}> $steps of()
-     * @param array{avatar?: ?string, profile?: ?string, register?: ?string, signIn?: string, uri?: string, place?: array<string,mixed>, addGrid?: ?string, client?: string, title?: string, level?: string, content?: string, footer?: string} $site
+     * @param array{avatar?: ?string, profile?: ?string, register?: ?string, signIn?: string, uri?: string, place?: array<string,mixed>, addGrid?: ?string, client?: string, title?: string, level?: string, content?: string, footer?: string, buttons?: array<string,string>} $site
      *     what the site knows: the name of the avatar signed in and its profile page, the pages of the registration and of the
      *     sign-in, the login URI of the grid and its place (TeleportLink::of()), the link that adds the grid to a viewer, the
-     *     client; the title and the level of the section, the HTML of its texts above and under the steps
+     *     client; the title and the level of the section, the HTML of its texts above and under the steps; the classes its theme
+     *     gives its buttons (Link: `primary`, `button`)
      * @param \Closure(string $key, list<scalar> $vars = []): string $t the text of a key of the catalog
      */
     public static function html(array $steps, array $site, \Closure $t): string
@@ -46,6 +47,8 @@ final class StartSteps
         $e = fn (string $text) => htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $level = preg_match('/^h[1-6]$/', (string) ($site['level'] ?? '')) === 1 ? (string) $site['level'] : 'h2';
         $uri = (string) ($site['uri'] ?? '');
+        $theme = array_map('strval', (array) ($site['buttons'] ?? []));
+        $link = fn (string $href, string $text, string $kind, string $class = '') => Link::html($href, $text, $kind, $class, $theme);
         $items = '';
         foreach ($steps as $item) {
             $kind = $item['state'] === 'next' ? 'primary' : 'button';
@@ -53,13 +56,13 @@ final class StartSteps
             if ($item['step'] === 'avatar') {
                 $html .= ($site['avatar'] ?? null) !== null
                     ? '<p><a href="'.$e((string) ($site['profile'] ?? '')).'">'.$e($t('start_avatar_done', [(string) $site['avatar']])).'</a></p>'
-                    : (($site['register'] ?? null) !== null ? Link::html((string) $site['register'], $t('start_avatar'), $kind) : Link::html((string) ($site['signIn'] ?? '/login'), $t('log_in'), $kind));
+                    : (($site['register'] ?? null) !== null ? $link((string) $site['register'], $t('start_avatar'), $kind) : $link((string) ($site['signIn'] ?? '/login'), $t('log_in'), $kind));
             } elseif ($item['step'] === 'viewer') {
                 // Once the avatar has been in the world, the grid is in its viewer: its login URI alone
-                ($site['addGrid'] ?? null) !== null && $item['state'] !== 'done' && $html .= Link::html((string) $site['addGrid'], $t('start_add_grid'), $kind, 'w4os-add-grid-button');
+                ($site['addGrid'] ?? null) !== null && $item['state'] !== 'done' && $html .= $link((string) $site['addGrid'], $t('start_add_grid'), $kind, 'w4os-add-grid-button');
                 $uri === '' || $html .= '<p class="w4os-start-uri">'.TeleportLink::address((array) ($site['place'] ?? []), $uri, (string) ($site['client'] ?? 'browser'), $t, 'addgrid', ['copy']).'</p>';
             } elseif ($item['step'] === 'login' && $uri !== '') {
-                $html .= Link::html('secondlife:///app/login?grid='.rawurlencode($uri), $t($item['state'] === 'done' ? 'start_login_done' : 'start_login'), $kind, 'w4os-login-button');
+                $html .= $link('secondlife:///app/login?grid='.rawurlencode($uri), $t($item['state'] === 'done' ? 'start_login_done' : 'start_login'), $kind, 'w4os-login-button');
             }
             $items .= '<li class="w4os-start-step w4os-start-'.$e($item['step']).' is-'.$e($item['state']).'"'.($item['state'] === 'next' ? ' aria-current="step"' : '').'>'.$html.'</li>';
         }
