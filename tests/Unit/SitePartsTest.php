@@ -60,7 +60,12 @@ describe('the parts of a site as HTML', function () {
         expect($html)->toStartWith('<aside class="w4os-callout w4os-hypergrid-visit"><h2 class="w4os-callout-title">[hg_visit_title]</h2><p>[hg_visit_text_examples](Alpha or Beta)</p>')
             ->toContain('<p class="w4os-hypergrid-address"><span class="w4os-uri-field">', '<p class="w4os-hypergrid-go">', '[hg_visit_go]')
             ->and(HypergridVisit::html(['address' => 'a.org:8002', 'examples' => ''], [], 'browser', $t, 'Hypergrid', 'h3'))->toContain('<h3 class="w4os-callout-title">Hypergrid</h3><p>[hg_visit_text]</p>')
-            ->and(HypergridVisit::html(null, $place, 'browser', $t))->toBe('');
+            ->and(HypergridVisit::html(null, $place, 'browser', $t))->toBe('')
+            // A title emptied (a block, a shortcode written without one): no heading at all, never the default
+            ->and(HypergridVisit::html(['address' => 'a.org:8002', 'examples' => ''], [], 'browser', $t, ''))->not->toContain('w4os-callout-title')
+            ->and(StartSteps::html([['step' => 'avatar', 'state' => 'next']], ['signIn' => '/login', 'title' => ''], $t))->not->toContain('w4os-start-title')
+            // None given (a page of the site): its title of the catalog
+            ->and(StartSteps::html([['step' => 'avatar', 'state' => 'next']], ['signIn' => '/login'], $t))->toContain('w4os-start-title');
     });
 
     test('the steps of a newcomer: each its link, the one to do now standing out, the ones done marked, the texts of the site around', function () use ($t, $place) {

@@ -70,7 +70,8 @@ final class StartSteps
         $footer = trim((string) ($site['footer'] ?? ''));
 
         return '<section class="w4os-start">'
-            ."<$level class=\"w4os-start-title\">".$e(trim((string) ($site['title'] ?? '')) !== '' ? (string) $site['title'] : $t('start_title'))."</$level>"
+            // Its title: the catalog's when none is given (a page of the site), none when it is empty (a block, a shortcode)
+            .(($title = array_key_exists('title', $site) && $site['title'] !== null ? trim((string) $site['title']) : $t('start_title')) === '' ? '' : "<$level class=\"w4os-start-title\">".$e($title)."</$level>")
             .($content === '' ? '' : '<div class="w4os-start-content">'.$content.'</div>')
             .'<ol class="w4os-start-steps">'.$items.'</ol>'
             .($footer === '' ? '' : '<div class="w4os-start-footer">'.$footer.'</div>')

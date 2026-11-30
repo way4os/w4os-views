@@ -59,9 +59,10 @@ final class HypergridVisit
      * @param ?array{address: string, examples: string} $visit of()
      * @param array<string,mixed> $place the place the engine gives for its address (TeleportLink::of())
      * @param \Closure(string $key, list<scalar> $vars = []): string $t the text of a key of the catalog
-     * @param string $title its title, the catalog's by default; $level the level of its title (h2 to h6)
+     * @param ?string $title its title: the catalog's when none is given (a page of the site), none when it is empty (a block whose title
+     *     was emptied, a shortcode written without one: Shortcodes::arguments()); $level the level of its title (h2 to h6)
      */
-    public static function html(?array $visit, array $place, string $client, \Closure $t, string $title = '', string $level = 'h2'): string
+    public static function html(?array $visit, array $place, string $client, \Closure $t, ?string $title = null, string $level = 'h2'): string
     {
         if ($visit === null) {
             return '';
@@ -71,7 +72,7 @@ final class HypergridVisit
         $text = $visit['examples'] !== '' ? $t('hg_visit_text_examples', [$visit['examples']]) : $t('hg_visit_text');
 
         return '<aside class="w4os-callout w4os-hypergrid-visit">'
-            ."<$level class=\"w4os-callout-title\">".$e(trim($title) !== '' ? $title : $t('hg_visit_title'))."</$level>"
+            .(($title = $title === null ? $t('hg_visit_title') : trim($title)) === '' ? '' : "<$level class=\"w4os-callout-title\">".$e($title)."</$level>")
             .'<p>'.$e($text).'</p>'
             .'<p class="w4os-hypergrid-address">'.TeleportLink::address($place, $visit['address'], $client, $t, 'addgrid', ['copy']).'</p>'
             .'<p class="w4os-hypergrid-go">'.TeleportLink::of($place, $visit['address'], $t('hg_visit_go'), $client, $t, null, 'teleport', ['teleport', 'map']).'</p>'
