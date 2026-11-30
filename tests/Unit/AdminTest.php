@@ -47,7 +47,9 @@ describe('the shortcodes of a site', function () {
             ->and($byName['grid-name'])->toMatchArray(['value' => 'gridName', 'aliases' => [], 'parameters' => [], 'preview' => null])
             ->and(array_column($byName['popular-places']['parameters'], 'argument', 'name'))->toBe(['max' => 'count', 'include-hypergrid' => 'include_hypergrid', 'include-landsales' => 'include_landsales'])
             // What is not a shortcode is left out
-            ->and((new Contract(['x-shortcodes' => [['name' => 'x'], 'y', ['name' => 'z', 'block' => 'b']]]))->shortcodesOf())->toHaveCount(1);
+            ->and((new Contract(['x-shortcodes' => [['name' => 'x'], 'y', ['name' => 'z', 'block' => 'b']]]))->shortcodesOf())->toHaveCount(1)
+            // A part of the site (the steps of a newcomer, a teleport link, the visit from another grid)
+            ->and(array_column((new Contract(['x-shortcodes' => [['name' => 'tp-link', 'part' => 'teleport']]]))->shortcodesOf(), 'part', 'name'))->toBe(['tp-link' => 'teleport']);
     });
 });
 
@@ -70,7 +72,7 @@ describe('the admin of a site', function () {
         $fields = array_column($form['fields'], null, 'name');
 
         expect($form)->toMatchArray(['group' => 'site', 'submit' => 'action_save_changes', 'saved' => 'settings_saved'])
-            ->and(array_column($form['groups'], 'name'))->toBe(['connection', 'helpers', 'avatars'])
+            ->and(array_column($form['groups'], 'name'))->toBe(['connection', 'helpers', 'avatars', 'shortcodes'])
             ->and($fields['engine']['values'])->toBe([['value' => 'bundled', 'label' => 'site_engine_bundled'], ['value' => 'remote', 'label' => 'site_engine_remote']])
             ->and($fields['engine']['optionDescriptions'])->toBe(['bundled' => 'site_engine_bundled_help', 'remote' => 'site_engine_remote_help'])
             ->and($fields['apiKey'])->toMatchArray(['type' => 'secret', 'group' => 'connection', 'condition' => ['engine' => ['remote']]])
