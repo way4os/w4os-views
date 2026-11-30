@@ -89,3 +89,13 @@ describe('a notice of a restart', function () {
             ->and(W4OS\Views\ActionView::of(['name' => 'restart', 'ask' => 'ask_restart_instance', 'choices' => $choices])->choices)->toBe($choices);
     });
 });
+
+describe('what a change leaves to do', function () {
+    test('is said once: a reminder the notices of every page say already (its code) is left to them', function () {
+        $reminders = [['code' => 'restart-robust', 'detail' => 'Robust'], ['code' => 'restart-simulators', 'detail' => 'Simulators']];
+        $notices = [['level' => 'warning', 'kind' => 'restart', 'code' => 'restart-robust', 'params' => [], 'detail' => 'Robust']];
+
+        expect(Notice::unsaid($reminders, $notices))->toBe([['code' => 'restart-simulators', 'detail' => 'Simulators']])
+            ->and(Notice::unsaid($reminders, []))->toBe($reminders);
+    });
+});

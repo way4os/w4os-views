@@ -47,6 +47,21 @@ final class Notice
     }
 
     /**
+     * What a change leaves to do (its `meta.reminders`) that the notices of every page do not say already, by their code: each said
+     * once, the lasting one kept (the engine checks the grid again with the change: its notice is true at once).
+     *
+     * @param list<array<string,mixed>> $reminders
+     * @param list<array<string,mixed>> $notices listed()
+     * @return list<array<string,mixed>>
+     */
+    public static function unsaid(array $reminders, array $notices): array
+    {
+        $said = array_map('strval', array_column($notices, 'code'));
+
+        return array_values(array_filter($reminders, fn ($reminder) => ! in_array((string) ($reminder['code'] ?? ''), $said, true)));
+    }
+
+    /**
      * The notice as HTML: its lines, each on its own, the commands as code.
      *
      * @param bool $continued the lines that follow a first line shown elsewhere: each may be a command
