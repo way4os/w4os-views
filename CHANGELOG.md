@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- new (forms): the whole address a web address gives, shown under it (FormView::finalUrl())
 - new (notices): a reminder of a change the notices of every page say already left to them (Notice::unsaid())
 - new (admin): how every page of settings shows its sections, read from the contract (adminOf() sections)
 - new (account): the account of the site that holds the name asked given to the engine (sent() held)

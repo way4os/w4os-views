@@ -84,3 +84,17 @@ describe('the form of an item', function () {
         expect(FormView::checked(['b', 'a', '', 'b']))->toBe(['a', 'b'])->and(FormView::checked(null))->toBe([]);
     });
 });
+
+describe('a web address', function () {
+    test('gives its whole address, as a form shows it under the field: the helpers\' base and the path, a page, another server', function () {
+        $field = ['name' => 'helpPage', 'type' => 'web-address', 'helpersPath' => 'help'];
+        $base = 'https://yourgrid.org/helpers/';
+
+        expect(FormView::finalUrl($field, ['way' => 'helpers', 'path' => 'aide', 'base' => $base]))->toBe('https://yourgrid.org/helpers/aide')
+            ->and(FormView::finalUrl($field, ['way' => 'helpers', 'path' => '', 'base' => $base]))->toBe('https://yourgrid.org/helpers/help')
+            ->and(FormView::finalUrl($field, ['way' => 'page', 'page' => 'https://yourgrid.org/fr/aide']))->toBe('https://yourgrid.org/fr/aide')
+            ->and(FormView::finalUrl($field, ['way' => 'page', 'url' => 'https://yourgrid.org/help', 'path' => 'help', 'base' => $base]))->toBe('https://yourgrid.org/help')
+            ->and(FormView::finalUrl($field, ['way' => 'url', 'url' => 'https://other.example.org/x']))->toBe('https://other.example.org/x')
+            ->and(FormView::finalUrl($field, ['way' => '', 'url' => '', 'path' => 'help', 'base' => $base]))->toBe('');
+    });
+});

@@ -240,6 +240,26 @@ final readonly class FormView
      * @param array<string,mixed> $field
      * @return array{way: string, url?: string, path?: string}
      */
+    /**
+     * The whole address a web address gives (a field `web-address`), as a form shows it under the field while its way is chosen:
+     * the base of the helpers and the path under it (theirs for the page without one), the page of the site or the address of
+     * another server as they are; empty for none. `base` is the one the engine reads with the value.
+     *
+     * @param array<string,mixed> $field
+     * @param array<string,mixed> $value the value as read (way, url, path, base) or as posted (way, page, path, url)
+     */
+    public static function finalUrl(array $field, array $value): string
+    {
+        $chosen = self::webAddress($field, $value);
+        if ($chosen['way'] === 'helpers') {
+            $base = (string) ($value['base'] ?? '');
+
+            return $base === '' ? '' : rtrim($base, '/').'/'.ltrim($chosen['path'], '/');
+        }
+
+        return (string) ($chosen['url'] ?? '');
+    }
+
     private static function webAddress(array $field, mixed $given): array
     {
         $given = is_array($given) ? $given : ['way' => 'url', 'url' => (string) ($given ?? '')];
