@@ -18,7 +18,8 @@ final class UserMenu
      * item whose page the site has none of is left out; one with items under it stays, its label without a link, while one of
      * them is shown (the sign-out of an account without an avatar).
      *
-     * @param list<array<string,mixed>> $items the items of the engine (x-menu), then the site's own in the same shape
+     * @param list<array<string,mixed>> $items the items of the engine (x-menu), then the site's own in the same shape (their `text` as
+     *     typed in place of a `label`, a `url` in place of a `page`)
      * @param array{signedIn?: bool, name?: ?string, avatar?: bool, level?: int} $visitor who looks: signed in, their name (their
      *     avatar's, else their account's), whether they have an avatar, their user level
      * @param array<string, string|\Closure|null> $pages the address of each page of the site (x-menu `pages`), null for one it has
@@ -38,7 +39,13 @@ final class UserMenu
             $url instanceof \Closure && ($url = $url());
             $url = $url === null || trim($url) === '' ? null : $url;
             $children = self::of((array) ($item['children'] ?? []), $visitor, $pages, $t);
-            $label = (string) ($item['label'] ?? '') === '@avatar' ? trim((string) ($visitor['name'] ?? '')) : (isset($item['label']) ? $t((string) $item['label']) : '');
+            // Its label: the name of the visitor, a text of the catalog, or a site's own as it was typed (`text`)
+            $label = match (true) {
+                isset($item['text']) => trim((string) $item['text']),
+                (string) ($item['label'] ?? '') === '@avatar' => trim((string) ($visitor['name'] ?? '')),
+                isset($item['label']) => $t((string) $item['label']),
+                default => '',
+            };
             if (($url === null && $children === []) || $label === '') {
                 continue;
             }

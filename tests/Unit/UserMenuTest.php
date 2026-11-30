@@ -46,11 +46,14 @@ describe('the menu of the visitor', function () {
     });
 
     test('takes the items of a site in the same shape: its own address, shown by its condition (a level)', function () {
-        $items = [...(new Contract(contract()))->menuOf()['items'], ['name' => 'admin', 'label' => 'menu_admin', 'url' => '/w4os', 'when' => ['level' => 200]]];
+        $items = [...(new Contract(contract()))->menuOf()['items'], ['name' => 'admin', 'text' => 'Our tools', 'url' => '/w4os', 'when' => ['level' => 200]]];
         $pages = ['profile' => '/p', 'edit' => '/e', 'logout' => '/o'];
         $names = static fn (int $level): array => array_column(UserMenu::of($items, ['signedIn' => true, 'name' => 'Ada', 'avatar' => true, 'level' => $level], $pages, fn ($key) => $key), 'name');
 
-        expect($names(250))->toBe(['me', 'admin'])
+        // Its text as it was typed, never a key of the catalog
+        expect(array_column(UserMenu::of($items, ['signedIn' => true, 'name' => 'Ada', 'avatar' => true, 'level' => 250], $pages, fn ($key) => "[$key]"), 'label', 'name')['admin'])->toBe('Our tools')
+            ->and((new Contract(contract()))->menuOf()['title'])->toBe('account_menu')
+            ->and($names(250))->toBe(['me', 'admin'])
             ->and($names(0))->toBe(['me']);
     });
 
