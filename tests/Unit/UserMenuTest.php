@@ -49,4 +49,13 @@ describe('the menu of the visitor', function () {
         expect($names(250))->toBe(['me', 'admin'])
             ->and($names(0))->toBe(['me']);
     });
+
+    test('takes a page made for the request (a sign-out with its nonce), made only for an item shown', function () {
+        $made = [];
+        $pages = ['logout' => function () use (&$made) { $made[] = 'logout'; return '/logout?nonce=1'; }, 'login' => function () use (&$made) { $made[] = 'login'; return '/login'; }];
+        $menu = user_menu(['signedIn' => true, 'name' => 'Ada', 'avatar' => true], $pages);
+
+        expect(user_menu_lines($menu))->toBe(['Ada /profile/Ada.Love', '  [edit_profile] /account', '  [logout] /logout?nonce=1'])
+            ->and($made)->toBe(['logout']);
+    });
 });

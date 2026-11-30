@@ -21,7 +21,8 @@ final class UserMenu
      * @param list<array<string,mixed>> $items the items of the engine (x-menu), then the site's own in the same shape
      * @param array{signedIn?: bool, name?: ?string, avatar?: bool, level?: int} $visitor who looks: signed in, their name (their
      *     avatar's, else their account's), whether they have an avatar, their user level
-     * @param array<string, ?string> $pages the address of each page of the site (x-menu `pages`), null for one it has none of
+     * @param array<string, string|\Closure|null> $pages the address of each page of the site (x-menu `pages`), null for one it has
+     *     none of; a Closure for one made for the request, called only for an item shown (nothing kept between calls)
      * @param \Closure(string): string $t the text of a key of the catalog
      * @return list<array{name: string, label: string, url: ?string, children: list<array<string,mixed>>}>
      */
@@ -33,6 +34,8 @@ final class UserMenu
                 continue;
             }
             $url = isset($item['page']) ? ($pages[(string) $item['page']] ?? null) : (isset($item['url']) ? (string) $item['url'] : null);
+            // A page the site makes for the request (a sign-out with its nonce, a sign-in with the way back): made when it is shown
+            $url instanceof \Closure && ($url = $url());
             $url = $url === null || trim($url) === '' ? null : $url;
             $children = self::of((array) ($item['children'] ?? []), $visitor, $pages, $t);
             $label = (string) ($item['label'] ?? '') === '@avatar' ? trim((string) ($visitor['name'] ?? '')) : (isset($item['label']) ? $t((string) $item['label']) : '');
