@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- fix (forms): an address not set, posted with a way but no address, is no change
 - fix (forms): a page posted as the platform writes it (its last slash) is no change
 - new (forms): a locked or forced field never changed unless posted; the default address shown when none is chosen
 - fix (tables): the headers of the tables of the views and the helpers aligned as their column, whatever the theme

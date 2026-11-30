@@ -135,6 +135,15 @@ describe('a web address posted back as the platform writes it', function () {
     $field = ['name' => 'welcomePage', 'type' => 'web-address', 'ways' => ['helpers' => 'web_address_helpers', 'page' => 'web_address_page', 'url' => 'web_address_url'],
         'helpersPath' => 'splash', 'defaultWay' => 'helpers', 'access' => ['edit' => ['manager'], 'level' => 200]];
 
+    test('not set, posted with a way chosen but no address (a page, none chosen): no change', function () use ($field) {
+        $register = ['name' => 'registerPage', 'type' => 'web-address', 'ways' => ['page' => 'web_address_page', 'url' => 'web_address_url'], 'access' => ['edit' => ['manager'], 'level' => 200]];
+        $view = FormView::of(['fields' => [$register]], ['registerPage' => ['way' => '', 'url' => '', 'path' => '', 'base' => '']], null, true, 200);
+
+        expect($view->changes(['registerPage' => ['way' => 'page', 'page' => '']]))->toBe([])
+            ->and($view->changes(['registerPage' => ['way' => 'url', 'url' => '']]))->toBe([])
+            ->and($view->changes(['registerPage' => ['way' => 'page', 'page' => 'https://grid.example.org/join']]))->toBe(['registerPage' => ['way' => 'page', 'url' => 'https://grid.example.org/join']]);
+    });
+
     test('the same page but for its last slash: no change', function () use ($field) {
         $view = FormView::of(['fields' => [$field]], ['welcomePage' => ['way' => 'page', 'url' => 'https://grid.example.org/guide', 'path' => 'splash', 'base' => '']], null, true, 200);
 
