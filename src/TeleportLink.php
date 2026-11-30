@@ -36,7 +36,10 @@ final class TeleportLink
     /** The clients a destination gives links for. */
     public const CLIENTS = ['browser', 'viewer'];
 
-    /** Its style and its script, in assets/ of this package: a bridge serves them on the pages that show teleport links. */
+    /**
+     * Its style and its script, in assets/ of this package: a bridge serves them on every page of the site, front and admin,
+     * always; a teleport link can be anywhere (a menu, the text of a page, a block, a shortcode).
+     */
     public const ASSETS = ['css' => ['css/tp-link.css'], 'js' => ['js/tp-link.js']];
 
     /** Its icons (Tabler 3.52: chevron-down, world-plus, door-enter, map, copy, check), at the size and in the colour of the text. */
