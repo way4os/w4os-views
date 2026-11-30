@@ -223,9 +223,10 @@ final class ListHtml
             $type === 'avatar' && is_string($value) => self::avatar($value, $options),
             // A text of several lines keeps them (a description: its addresses, its paragraphs)
             $type === 'text' && is_string($value) && !isset($column['values']) => nl2br(self::e($value)),
-            in_array($type, ['date', 'datetime'], true) && isset($options['time']) && $options['time'] instanceof \Closure => ($options['time'])($value, $type === 'date' ? 'date' : (string) ($options['dates'] ?? 'list'), (bool) ($options['zoned'] ?? false)),
+            // A date: its column's format (`short`: an event's time), else the style the page asks for its dates
+            in_array($type, ['date', 'datetime'], true) && isset($options['time']) && $options['time'] instanceof \Closure => ($options['time'])($value, $type === 'date' ? 'date' : (string) ($column['format'] ?? $options['dates'] ?? 'list'), (bool) ($options['zoned'] ?? false)),
             in_array($type, ['date', 'datetime'], true) => '<time datetime="'.self::e(self::iso($value)).'" title="'.self::e(Dates::format(is_scalar($value) ? $value : null, $language, 'full')).'">'
-                .self::e(Dates::format(is_scalar($value) ? $value : null, $language, $type === 'date' ? 'date' : (string) ($options['dates'] ?? 'list'))).'</time>',
+                .self::e(Dates::format(is_scalar($value) ? $value : null, $language, $type === 'date' ? 'date' : (string) ($column['format'] ?? $options['dates'] ?? 'list'))).'</time>',
             $type === 'boolean' => $value ? '✓' : '',
             default => self::labeled($column, $value, $t),
         };

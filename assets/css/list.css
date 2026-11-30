@@ -10,6 +10,8 @@
 .w4os-list tbody th { font-weight: normal; }
 .w4os-sort-mark { margin-left: .3em; font-size: .75em; }
 .w4os-list .w4os-col-number, .w4os-records .w4os-col-number { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* A date never on two lines, in its column as in the line a narrow list folds under the name */
+.w4os-list time, .w4os-records time, .w4os-ld time, .w4os-list .w4os-col-date, .w4os-list .w4os-col-datetime { white-space: nowrap; }
 .w4os-list tr.is-selected { background: color-mix(in srgb, currentColor 8%, transparent); }
 .w4os-list tr.is-selected .w4os-row-link { font-weight: 600; }
 /* A list with its detail is a list of tabs: the whole row selects its result, by its link stretched over it (its address kept for

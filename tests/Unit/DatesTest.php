@@ -51,3 +51,28 @@ describe('a date in the language of the page', function () {
             ->and(Dates::format('soon', 'fr'))->toBe('soon');
     });
 });
+
+describe('the short time of an event', function () {
+    // 2026-11-30 20:00 in the timezone of the test, a moment of the same year, one of another year
+    $tz = date_default_timezone_get();
+    $time = (new DateTimeImmutable('2026-11-30 20:00', new DateTimeZone($tz)))->getTimestamp();
+    $now = (new DateTimeImmutable('2026-11-20 10:00', new DateTimeZone($tz)))->getTimestamp();
+    $before = (new DateTimeImmutable('2025-12-20 10:00', new DateTimeZone($tz)))->getTimestamp();
+
+    test('is the day, the short month and the time on 24 hours, in English too, without its year this year', function () use ($time, $now) {
+        expect(Dates::format($time, 'en', 'short', $now))->toBe('Nov 30, 20:00')
+            ->and(Dates::format($time, 'fr', 'short', $now))->toBe('30 nov., 20:00');
+    });
+
+    test('has its year when it is not this one, or the list would lie', function () use ($time, $before) {
+        expect(Dates::format($time, 'en', 'short', $before))->toBe('Nov 30, 2026, 20:00')
+            ->and(Dates::format($time, 'fr', 'short', $before))->toBe('30 nov. 2026, 20:00');
+    });
+
+    test('is the format a column says (an event\'s time), whatever the style of the page, never on two lines', function () use ($time) {
+        $cell = W4OS\Views\ListHtml::cell(['name' => 'date', 'type' => 'datetime', 'format' => 'short'], ['date' => $time], ['language' => 'en', 'dates' => 'long', 't' => fn ($key) => $key]);
+
+        expect(strip_tags($cell))->toContain(':00')->not->toContain('PM')->not->toContain('AM')
+            ->and((string) file_get_contents(dirname(__DIR__, 2).'/assets/css/list.css'))->toContain('.w4os-ld time');
+    });
+});
