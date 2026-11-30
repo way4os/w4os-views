@@ -112,3 +112,14 @@ describe('the blocks that cannot be read', function () {
             ->and(Blocks::notices([], true, 'profile', '/w4os/health', $t))->toBe([]);
     });
 });
+
+describe('the search asked by a site', function () {
+    test('takes the name its site gives its page (page_parameter) and the page under that name, never another argument', function () {
+        [, $args] = Blocks::asked('search', ['topic' => 'events', 'page_parameter' => 'results', 'results' => '2', 'other' => 'x']);
+        [, $bad] = Blocks::asked('search', ['page_parameter' => 'evil name', 'evil name' => 'x']);
+
+        expect($args)->toMatchArray(['topic' => 'events', 'page_parameter' => 'results', 'results' => '2'])->not->toHaveKey('other')
+            ->and($bad)->toBe([])
+            ->and(Blocks::asked('destination_guide', ['page_parameter' => 'results', 'results' => '2'])[1])->toBe([]);
+    });
+});

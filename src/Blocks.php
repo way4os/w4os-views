@@ -153,11 +153,24 @@ final class Blocks
             return null;
         }
         // An empty title is asked as it is: the block leaves its title to the page
-        $taken = $name === 'search' ? [...self::ARGS, ...self::searchParameters()] : self::ARGS;
+        $taken = $name === 'search' ? [...self::ARGS, ...self::searchParameters(), ...self::paging($args)] : self::ARGS;
         // A list (the ratings of a search) of its words only, never deeper
         $args = array_map(fn ($v) => is_array($v) ? array_values(array_filter(array_map(fn ($one) => is_scalar($one) ? (string) $one : '', $v), fn ($one) => $one !== '')) : $v, $args);
 
         return [$name, array_filter(array_intersect_key($args, array_flip($taken)), fn ($v, $k) => $v !== null && $v !== [] && ($v !== '' || $k === 'title'), ARRAY_FILTER_USE_BOTH)];
+    }
+
+    /**
+     * The name a site gives the page of the results of a search (`page_parameter`: a CMS that keeps `page` for its own), and that
+     * name, which the page is asked under; none when it is not a name.
+     *
+     * @return list<string>
+     */
+    private static function paging(array $args): array
+    {
+        $name = $args['page_parameter'] ?? null;
+
+        return is_string($name) && preg_match('/^[a-z_][a-z0-9_]*$/i', $name) === 1 ? ['page_parameter', $name] : [];
     }
 
     /** The address of a block at the helpers of a grid (`https://yourgrid.org/helpers`). */

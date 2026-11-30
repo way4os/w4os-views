@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- fix (blocks): a search asked by a site takes page_parameter and the page under the name it gives
 - new (lists): the name of the page in the query, for a site that keeps page for its own (ListView paging)
 - new (profiles): the tabs of a profile and the section open, the same on every site (ProfileHtml::tabs(), opened())
 - fix (profiles): the picks and the tabs of a profile the whole width of the page, in any theme
