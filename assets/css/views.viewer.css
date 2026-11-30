@@ -1,0 +1,5 @@
+/* What the views draw in a viewer's panel, over views.css: smaller, where the room is small */
+
+/* The banner of a profile */
+.profile-banner { gap: .75rem; margin-bottom: .5rem; }
+.profile-banner .profile-photo { max-width: 6rem; max-height: 5rem; }

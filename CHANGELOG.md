@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- new (pages): the style of what the views draw, common then for each client, the files of every page (Assets::page())
 - new (lists): a destination in a cell and under the name of a row drawn as its teleport link (ListHtml::cell(), subtitle())
 - new (account): the link that confirmed a new email said as such, never as a registration (AccountForm::outcome() changed)
 - new (site): what a site not connected to its grid says, to a visitor and to whoever administers it (Unconnected)

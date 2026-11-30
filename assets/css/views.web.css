@@ -1,0 +1,9 @@
+/* What the views draw in a browser, over views.css: the frames of its boxes, on a solid surface, the one a theme gives
+   (--w4os-surface, the colour of its cards), else the page's (Canvas) */
+
+/* The steps of a newcomer: each in a box, the one to do now framed in the accent of the site, else the colour of the text */
+.w4os-start-step { border: 1px solid color-mix(in srgb, currentColor 15%, transparent); border-radius: .5rem; background: var(--w4os-surface, Canvas); }
+.w4os-start-step.is-next { border: 2px solid var(--w4os-accent, currentColor); }
+
+/* A callout (the visit of the grid from another one): set apart by a frame, a thicker line at its start, a tint of the text's colour */
+.w4os-callout { padding: 1rem 1.25rem; border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-inline-start: 4px solid var(--w4os-accent, color-mix(in srgb, currentColor 45%, transparent)); border-radius: .5rem; background: color-mix(in srgb, currentColor 4%, var(--w4os-surface, Canvas)); }
