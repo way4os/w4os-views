@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- new (lists): a destination in a cell and under the name of a row drawn as its teleport link (ListHtml::cell(), subtitle())
 - new (account): the link that confirmed a new email said as such, never as a registration (AccountForm::outcome() changed)
 - new (site): what a site not connected to its grid says, to a visitor and to whoever administers it (Unconnected)
 - new (shortcodes): the HTML of a teleport link of a place, of the visit from another grid and of the steps of a newcomer, for every site

@@ -21,7 +21,8 @@ namespace W4OS\Views;
  * - `avatar`: Closure(string $uuid): ?array, the avatar of a UUID (`name`, `profileImage`, `profilePage`), null when unknown;
  * - `time`: Closure(mixed $value, string $style, bool $zoned): string, the HTML of a time as the site tells it (its local time);
  * - `dates`: the style of the times of a cell (Dates: `list` by default); `zoned`: whether a time says its zone (a detail);
- * - `counted`: false shows a count as its number alone (a column whose header says what it counts).
+ * - `counted`: false shows a count as its number alone (a column whose header says what it counts);
+ * - `client`: the client of the visitor (browser, viewer), for the teleport link of a destination.
  */
 final class ListHtml
 {
@@ -229,7 +230,8 @@ final class ListHtml
             default => self::labeled($column, $value, $t),
         };
         if ($html !== '' && $type === 'link' && isset($column['link']) && is_string($url = $item[$column['link']] ?? null) && $url !== '') {
-            $html = '<a href="'.self::e($url).'">'.$html.'</a>';
+            // A destination (its teleport, and the links of the item for both clients): its teleport link, the same everywhere
+            $html = $column['link'] === 'teleport' && self::linked($item) ? self::teleport($item, strip_tags($html), $options) : '<a href="'.self::e($url).'">'.$html.'</a>';
         }
         if ($html !== '' && isset($column['tag']) && !empty($item[$column['tag']])) {
             $html .= ' <span class="w4os-tag">'.self::e($t((string) ($column['tagLabel'] ?? $column['tag']))).'</span>';
@@ -240,6 +242,38 @@ final class ListHtml
         }
 
         return $html;
+    }
+
+    /**
+     * The line under the name of a row (RowView: its subtitle, linked): a destination as its teleport link (the item has links for
+     * both clients, the link is its teleport), else a link, else its text; nothing without one.
+     *
+     * @param array<string,mixed> $options as cell() takes them (`client`, `t`)
+     */
+    public static function subtitle(RowView $row, array $options): string
+    {
+        if ($row->subtitle === null || $row->subtitle === '') {
+            return '';
+        }
+        if ($row->subtitleLink !== null && $row->subtitleLink === ($row->item['teleport'] ?? null) && self::linked($row->item)) {
+            return self::teleport($row->item, $row->subtitle, $options);
+        }
+
+        return $row->subtitleLink === null ? self::e($row->subtitle) : '<a href="'.self::e($row->subtitleLink).'">'.self::e($row->subtitle).'</a>';
+    }
+
+    /** Whether an item gives its links for both clients (a region, a parcel: `links`), as a teleport link is drawn from. */
+    private static function linked(array $item): bool
+    {
+        return is_array($item['links'] ?? null) && array_filter((array) $item['links'], 'is_array') !== [];
+    }
+
+    /** The teleport link of an item (TeleportLink::of(): its links, its address), its text the one given. */
+    private static function teleport(array $item, string $label, array $options): string
+    {
+        $place = (array) $item['links'] + ['tpUri' => (string) ($item['uri'] ?? '')];
+
+        return TeleportLink::of($place, (string) ($item['uri'] ?? ''), $label, (string) ($options['client'] ?? 'browser'), self::texts($options));
     }
 
     /** The parts of a group (the place of an event: its region, its parcel), each on its line, the empty ones left out. */

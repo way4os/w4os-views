@@ -79,6 +79,18 @@ describe('a cell of a list or of an item', function () {
             ->and(ListHtml::cell(['name' => 'name', 'type' => 'text', 'tag' => 'isModel'], ['name' => 'Ada', 'isModel' => false], $options))->toBe('Ada');
     });
 
+    test('draws a destination as its teleport link, in a cell and under the name of a row, from the links of the item', function () use ($options) {
+        $links = ['browser' => [['format' => 8, 'link' => 'hop://yourgrid.org:8002/Welcome', 'label' => 'tp_hop', 'action' => 'teleport']], 'viewer' => [['format' => 2, 'link' => 'secondlife://yourgrid.org:8002/Welcome', 'label' => 'tp_sl', 'action' => 'teleport']]];
+        $region = ['name' => 'Welcome', 'uri' => 'yourgrid.org:8002/Welcome', 'teleport' => 'hop://yourgrid.org:8002/Welcome', 'links' => $links];
+        $cell = ListHtml::cell(['name' => 'uri', 'type' => 'link', 'link' => 'teleport'], $region, $options);
+        $row = new W4OS\Views\RowView('r1', $region, null, [], 'yourgrid.org:8002/Welcome', 'hop://yourgrid.org:8002/Welcome', null, [], []);
+
+        expect($cell)->toContain('data-w4os-tp', 'href="hop://yourgrid.org:8002/Welcome"', 'yourgrid.org:8002/Welcome')
+            ->and(ListHtml::subtitle($row, $options))->toContain('data-w4os-tp', 'w4os-tp-main')
+            // An item without links: a plain link, as before
+            ->and(ListHtml::cell(['name' => 'uri', 'type' => 'link', 'link' => 'teleport'], array_diff_key($region, ['links' => 1]), $options))->toBe('<a href="hop://yourgrid.org:8002/Welcome">yourgrid.org:8002/Welcome</a>');
+    });
+
     test('tells a time as the site does when it says how (its local time, its zone)', function () use ($options) {
         $more = $options + ['time' => fn (mixed $value, string $style, bool $zoned) => "<time:$value:$style:".($zoned ? 'zoned' : 'list').'>', 'dates' => 'long', 'zoned' => true];
 
