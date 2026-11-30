@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- fix (tables): the headers of the tables of the views and the helpers aligned as their column, whatever the theme
 - new (forms): the whole address a web address gives, shown under it (FormView::finalUrl())
 - new (notices): a reminder of a change the notices of every page say already left to them (Notice::unsaid())
 - new (admin): how every page of settings shows its sections, read from the contract (adminOf() sections)

@@ -2,6 +2,11 @@
    the text and of the page (Canvas), the accent of the site (--w4os-accent) else the text's. Its frames in a browser:
    views.web.css; smaller in a viewer: views.viewer.css. A theme dresses it over it. */
 
+/* The tables the views and the helpers draw (a list, its records, a block of the grid: its status, what it is): each header
+   aligned as its column, at the start, a number at the end; never centred by a theme */
+:is(.w4os-list, .w4os-records, .block-table) th { text-align: start; }
+:is(.w4os-list, .w4os-records) th.w4os-col-number { text-align: end; }
+
 /* A link as a button (Link: button, primary), the one to click first filled: the views' own look, without weight (:where) so that
    the class a theme gives its buttons wins over it */
 :where(.w4os-button) { display: inline-block; padding: .45em 1em; border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: .4em; line-height: 1.3; text-align: center; }

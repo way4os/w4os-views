@@ -54,6 +54,10 @@ describe('the style of what the views draw', function () {
         expect(page_css('browser'))->toContain('.w4os-health-tag {', '.w4os-health-secondary {', '.w4os-health-code {', '.w4os-usage meter {');
     });
 
+    test('the headers of its tables aligned as their column, on every page, whatever a theme does with th', function () {
+        expect(page_css('browser'))->toContain(':is(.w4os-list, .w4os-records, .block-table) th { text-align: start; }', ':is(.w4os-list, .w4os-records) th.w4os-col-number { text-align: end; }');
+    });
+
     test('no colour of its own: the ones of the text, of the page and of the theme', function () {
         expect(page_css('browser').page_css('viewer'))->not->toMatch('/#[0-9a-f]{3,6}\b|rgb\(/i');
     });
