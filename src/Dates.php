@@ -20,7 +20,7 @@ final class Dates
      * A date in a style: `date` the medium date (`16 nov. 2026`), `long` with its time (`16 nov. 2026, 10:00`), `full` the long
      * date with its time (the tip of a date), `list` relative while it is recent, else the short date with its time
      * (`16/11/2026 10:00`), `month` the month and its year in the form of the language (`novembre 2026`, `novembro de 2026`),
-     * `short` the day, the short month and the time on 24 hours, its year only when it is not the current one (`Nov 30, 20:00`).
+     * `short` the day, the short month and the time on 24 hours, never its year (`Nov 30, 20:00`).
      *
      * @param int|string|null $value a timestamp or a date PHP reads
      * @param string $language the language of the page (`fr`, `pt-BR`)
@@ -46,13 +46,12 @@ final class Dates
         if (! class_exists(\IntlDateFormatter::class)) {
             return $date->format($style === 'date' ? 'Y-m-d' : ($style === 'short' ? 'm-d H:i' : 'Y-m-d H:i'));
         }
-        // Short: the day, the short month and the time on 24 hours in the form of the language, its year only when it is not this
-        // one (`Nov 30, 20:00`, `30 nov., 20:00`)
+        // Short: the day, the short month and the time on 24 hours in the form of the language, never its year (a list of what is
+        // near: `Nov 30, 20:00`, `30 nov., 20:00`)
         if ($style === 'short') {
-            $year = $date->format('Y') !== (new \DateTimeImmutable())->setTimestamp($now)->setTimezone($date->getTimezone())->format('Y');
-            $pattern = (new \IntlDatePatternGenerator($locale))->getBestPattern($year ? 'yMMMdHHmm' : 'MMMdHHmm');
+            $pattern = (new \IntlDatePatternGenerator($locale))->getBestPattern('MMMdHHmm');
 
-            return (string) (new \IntlDateFormatter($locale, \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, null, null, $pattern ?: ($year ? 'd MMM y HH:mm' : 'd MMM HH:mm')))->format($date);
+            return (string) (new \IntlDateFormatter($locale, \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, null, null, $pattern ?: 'd MMM HH:mm'))->format($date);
         }
         if ($style === 'month') {
             $pattern = (new \IntlDatePatternGenerator($locale))->getBestPattern('yMMMM');
