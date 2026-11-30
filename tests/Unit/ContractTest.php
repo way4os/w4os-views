@@ -32,7 +32,7 @@ describe('a list of the contract', function () {
             // The name of the page of one of its items, with the other names of the list
             ->and($contract->listOf('avatars')['texts']['item'])->toBe('profile_title')
             ->and($contract->listOf('regions')['texts']['item'])->toBe('column_region')
-            ->and($contract->listOf('simulators')['texts'])->toBe(['item' => 'group_simulator']);
+            ->and($contract->listOf('simulators')['texts'])->toMatchArray(['title' => 'simulators_title', 'placeholder' => 'simulators_search', 'item' => 'group_simulator']);
     });
 
     test('a filter keeps its format, its several values, its dynamic values and their descriptions', function () {
