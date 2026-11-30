@@ -55,3 +55,25 @@ describe('the notices of every page of an admin', function () {
             ->and($without->adminOf()['notices'])->toBeNull();
     });
 });
+
+describe('a notice of a restart', function () {
+    $action = ['label' => 'action_restart_now', 'method' => 'POST', 'path' => '/instances/{name}/restart', 'operation' => 'restartInstance',
+        'name' => 'demo', 'attributes' => ['simulators' => true, 'robust' => false], 'ask' => 'ask_restart_simulators', 'access' => ['level' => 200, 'self' => false]];
+    $document = ['data' => [['type' => 'notices', 'id' => 'restart-simulators', 'attributes' => ['kind' => 'restart', 'level' => 'warning', 'code' => 'restart-simulators',
+        'params' => ['settings' => 'x', 'restart' => 'opensim restart demo --simulators'], 'detail' => "simulators need to be restarted…\nopensim restart demo --simulators", 'action' => $action]]]];
+
+    test('keeps the operation that does it, when the engine gives one; none otherwise', function () use ($document, $action) {
+        $listed = Notice::listed($document);
+        unset($document['data'][0]['attributes']['action']);
+
+        expect($listed[0]['action'])->toBe($action)
+            ->and(Notice::listed($document)[0])->not->toHaveKey('action');
+    });
+
+    test('is done by its request: the path with the name of the instance, the body the engine says, for who may', function () use ($action) {
+        expect(Notice::request($action))->toBe(['method' => 'POST', 'path' => '/instances/demo/restart', 'data' => ['type' => 'operations', 'attributes' => ['simulators' => true, 'robust' => false]]])
+            ->and(Notice::allows($action, 200))->toBeTrue()
+            ->and(Notice::allows($action, 100))->toBeFalse()
+            ->and(Notice::request(['path' => '/x'] + $action))->toBeNull();
+    });
+});

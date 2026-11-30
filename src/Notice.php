@@ -24,7 +24,7 @@ final class Notice
      * itself for the bridge to say in its language (`code`, `params`, `detail`, the English text).
      *
      * @param array<string,mixed> $document
-     * @return list<array{level: string, kind: string, code: string, params: array<string,scalar>, detail: string}>
+     * @return list<array{level: string, kind: string, code: string, params: array<string,scalar>, detail: string, action?: array<string,mixed>}>
      */
     public static function listed(array $document): array
     {
@@ -40,7 +40,7 @@ final class Notice
                 'code' => (string) $said['code'],
                 'params' => (array) ($said['params'] ?? []),
                 'detail' => (string) ($said['detail'] ?? ''),
-            ];
+            ] + (is_array($said['action'] ?? null) ? ['action' => $said['action']] : []);
         }
 
         return $notices;
@@ -63,6 +63,36 @@ final class Notice
     }
 
     /** Whether a line after the first one is a command: it starts with the name of one, in small letters. */
+    /**
+     * The request that does what a notice asks (its `action`: the restart of an instance), as a client of the engine sends it:
+     * its method, its path with the name of the instance, its body; null for an action that is not one of an instance.
+     *
+     * @param array<string,mixed> $action
+     * @return ?array{method: string, path: string, data: array{type: string, attributes: array<string,mixed>}}
+     */
+    public static function request(array $action): ?array
+    {
+        $path = (string) ($action['path'] ?? '');
+        if (! str_contains($path, '{name}') || ($name = (string) ($action['name'] ?? '')) === '') {
+            return null;
+        }
+
+        return ['method' => (string) ($action['method'] ?? 'POST'), 'path' => str_replace('{name}', rawurlencode($name), $path),
+            'data' => ['type' => 'operations', 'attributes' => (array) ($action['attributes'] ?? [])]];
+    }
+
+    /**
+     * Whether someone of this level may do what a notice asks (the `access` of its action, the contract's).
+     *
+     * @param array<string,mixed> $action
+     */
+    public static function allows(array $action, int $level): bool
+    {
+        $needed = $action['access']['level'] ?? null;
+
+        return $needed === null || $level >= (int) $needed;
+    }
+
     public static function isCommand(string $line): bool
     {
         return preg_match('/^[a-z][a-z0-9._-]*(\s|$)/', $line) === 1;
