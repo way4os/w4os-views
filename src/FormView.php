@@ -155,10 +155,12 @@ final readonly class FormView
                 $value === (string) ($before ?? '') || ($value === '' && $before === null) || $changes[$name] = $value;
                 continue;
             }
-            // The address of a page for people: the way chosen and what it takes; the same way and address is no change
+            // The address of a page for people: the way chosen and what it takes; the same way and address is no change, nor the
+            // same address but for its last slash (a chooser posts its page as the platform writes it)
             if (($field['type'] ?? '') === 'web-address') {
                 $value = self::webAddress($field, $posted[$name] ?? null);
-                $value === self::webAddress($field, $before) || $changes[$name] = $value;
+                $slash = static fn(array $address): array => isset($address['url']) ? ['url' => rtrim($address['url'], '/')] + $address : $address;
+                $slash($value) === $slash(self::webAddress($field, $before)) || $changes[$name] = $value;
                 continue;
             }
             // A field of several values (the avatars of a list): a list of strings, the same in any order; addresses in the order given

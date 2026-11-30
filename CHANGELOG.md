@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- fix (forms): a page posted as the platform writes it (its last slash) is no change
 - new (forms): a locked or forced field never changed unless posted; the default address shown when none is chosen
 - fix (tables): the headers of the tables of the views and the helpers aligned as their column, whatever the theme
 - new (forms): the whole address a web address gives, shown under it (FormView::finalUrl())

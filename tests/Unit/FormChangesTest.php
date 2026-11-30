@@ -130,3 +130,15 @@ describe('the whole address of a web address', function () {
             ->and(FormView::finalUrl($field, ['way' => 'url', 'url' => 'https://other.example.org/about', 'default' => 'https://play.example.org']))->toBe('https://other.example.org/about');
     });
 });
+
+describe('a web address posted back as the platform writes it', function () {
+    $field = ['name' => 'welcomePage', 'type' => 'web-address', 'ways' => ['helpers' => 'web_address_helpers', 'page' => 'web_address_page', 'url' => 'web_address_url'],
+        'helpersPath' => 'splash', 'defaultWay' => 'helpers', 'access' => ['edit' => ['manager'], 'level' => 200]];
+
+    test('the same page but for its last slash: no change', function () use ($field) {
+        $view = FormView::of(['fields' => [$field]], ['welcomePage' => ['way' => 'page', 'url' => 'https://grid.example.org/guide', 'path' => 'splash', 'base' => '']], null, true, 200);
+
+        expect($view->changes(['welcomePage' => ['way' => 'page', 'page' => 'https://grid.example.org/guide/']]))->toBe([])
+            ->and($view->changes(['welcomePage' => ['way' => 'page', 'page' => 'https://grid.example.org/other/']]))->not->toBe([]);
+    });
+});
