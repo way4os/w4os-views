@@ -5,9 +5,12 @@ namespace W4OS\Views;
 /**
  * The HTML of the page of a profile as the engine gives it (`GET /grids/{grid}/avatars/{id}/profile`): its banner, and what a
  * section holds (its fields, or the rows of a list of its own), the same for every site, with the classes of the profile of the
- * helpers (profile-banner, profile-details, profile-post, profile-item): semantic, no colours, no script. The tabs are the
- * site's: it draws one for each section (`name`, `label`, `empty`, the one to `open`) with its own framework, and puts what
- * section() gives in each.
+ * helpers (profile-banner, profile-details, profile-post, profile-item): semantic, no colours, no script. Its tabs a link for each
+ * section (tabs(), the one open opened()), what section() gives under them:
+ *
+ *     $open = ProfileHtml::opened($page, $asked);
+ *     $html = ProfileHtml::banner($page, $options).ProfileHtml::tabs($page, $open, $here, $options)
+ *         .'<section class="profile-section profile-section-'.$open.'">'.ProfileHtml::section($sections[$open], $options).'</section>';
  *
  * Options:
  * - `t` (required): Closure(string $key, list<scalar> $vars = []): string, the text of a key of the catalog;
@@ -19,6 +22,48 @@ namespace W4OS\Views;
  */
 final class ProfileHtml
 {
+    /**
+     * The section open: the one asked when the page has it, else the one the engine opens on (`open`), else the first; '' for a
+     * page without sections.
+     *
+     * @param array<string,mixed> $page the page of the profile
+     */
+    public static function opened(array $page, string $asked = ''): string
+    {
+        $names = array_map(fn ($section) => (string) ($section['name'] ?? ''), (array) ($page['sections'] ?? []));
+        foreach ([$asked, (string) ($page['open'] ?? '')] as $name) {
+            if ($name !== '' && in_array($name, $names, true)) {
+                return $name;
+            }
+        }
+
+        return (string) ($names[0] ?? '');
+    }
+
+    /**
+     * The tabs of the sections: a link for each one to the profile at $here (`?section=`), the open one current. A section with
+     * nothing in it is no tab, unless it is the one open, or the stream its avatar writes in ($writes: the profile of one's own
+     * avatar). '' for a page without sections.
+     *
+     * @param array<string,mixed> $page the page of the profile
+     * @param array<string,mixed> $options
+     */
+    public static function tabs(array $page, string $open, string $here, array $options, bool $writes = false): string
+    {
+        $tabs = '';
+        foreach ((array) ($page['sections'] ?? []) as $section) {
+            $name = (string) ($section['name'] ?? '');
+            if (! empty($section['empty']) && $name !== $open && ! ($writes && ($section['items'] ?? null) === 'posts')) {
+                continue;
+            }
+            $href = $here.(str_contains($here, '?') ? '&' : '?').http_build_query(['section' => $name]);
+            $tabs .= '<li><a href="'.htmlspecialchars($href).'"'.($name === $open ? ' aria-current="page"' : '').'>'
+                .htmlspecialchars(self::t($options, (string) ($section['label'] ?? $name))).'</a></li>';
+        }
+
+        return $tabs === '' ? '' : '<nav class="w4os-profile-tabs"><ul>'.$tabs.'</ul></nav>';
+    }
+
     /**
      * The banner, over every tab: its picture, its name, its title, the fields with a label (label left, value right), the
      * values that read alone by themselves.

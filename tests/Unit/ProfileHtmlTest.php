@@ -74,3 +74,35 @@ describe('the page of a profile as the engine gives it', function () {
             ->and(ProfileHtml::section(['name' => 'picks', 'label' => 'x', 'items' => 'picks', 'empty' => true, 'rows' => []], $options))->toBe('<p class="profile-none">None.</p>');
     });
 });
+
+describe('the tabs of a profile', function () {
+    $options = ['t' => fn (string $key, array $vars = []) => ['profile_feed' => 'Feed', 'about' => 'About', 'profile_picks' => 'Picks'][$key] ?? $key];
+    $page = ['open' => 'about', 'sections' => [
+        ['name' => 'feed', 'label' => 'profile_feed', 'items' => 'posts', 'empty' => true],
+        ['name' => 'about', 'label' => 'about', 'fields' => []],
+        ['name' => 'picks', 'label' => 'profile_picks', 'items' => 'picks', 'empty' => false],
+    ]];
+
+    test('opens the section asked, else the one the engine opens on, else the first', function () use ($page) {
+        expect(ProfileHtml::opened($page, 'picks'))->toBe('picks')
+            ->and(ProfileHtml::opened($page, 'nope'))->toBe('about')
+            ->and(ProfileHtml::opened(['sections' => $page['sections']]))->toBe('feed')
+            ->and(ProfileHtml::opened(['sections' => []]))->toBe('');
+    });
+
+    test('a link for each section, the open one current; an empty one is no tab, unless open or the stream its avatar writes in', function () use ($page, $options) {
+        expect(ProfileHtml::tabs($page, 'about', '/profile/Ada.Love', $options))
+            ->toBe('<nav class="w4os-profile-tabs"><ul><li><a href="/profile/Ada.Love?section=about" aria-current="page">About</a></li><li><a href="/profile/Ada.Love?section=picks">Picks</a></li></ul></nav>')
+            ->and(ProfileHtml::tabs($page, 'about', '/profile/Ada.Love', $options, true))->toContain('<li><a href="/profile/Ada.Love?section=feed">Feed</a></li>')
+            ->and(ProfileHtml::tabs($page, 'feed', '/?p=12', $options))->toContain('<a href="/?p=12&amp;section=feed" aria-current="page">Feed</a>')
+            ->and(ProfileHtml::tabs(['sections' => []], '', '/x', $options))->toBe('');
+    });
+
+    test('its tabs across the whole profile whatever a theme does with a nav; its picks the whole width without a list beside them', function () {
+        $css = (string) file_get_contents(dirname(__DIR__, 2).'/assets/css/views.css');
+
+        expect($css)->toContain('.w4os-profile-tabs { display: block; }', '.w4os-profile-tabs ul { list-style: none; display: flex;', '.w4os-profile-tabs a[aria-current="page"]',
+            '.profile-items:has(> .profile-items-list) { grid-template-columns: minmax(8rem, 14rem) minmax(0, 1fr); }', '.profile-item > .profile-item-text:first-child { grid-column: 1 / -1; }')
+            ->not->toContain('.profile-items { display: grid; grid-template-columns:');
+    });
+});

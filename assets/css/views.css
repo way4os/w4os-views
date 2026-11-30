@@ -57,11 +57,21 @@ a:where(.w4os-button-primary) { color: Canvas; }
 .profile-group-list { max-height: 12em; overflow-y: auto; margin: 0; padding: 0; list-style: none; line-height: 1.5; }
 .profile-group-list li { margin: 0; padding: 0; }
 .profile-group-grid { opacity: .65; }
-/* Its picks and its classifieds, as in the viewer: the list, then the one picked; one under the other on a narrow screen */
-.profile-items { display: grid; grid-template-columns: minmax(8rem, 14rem) 1fr; gap: 1rem; align-items: start; }
+/* Its picks and its classifieds; one under the other on a narrow screen */
+/* Its tabs: a line of links across the whole profile, the open one underlined; a block whatever a theme does with a nav */
+.w4os-profile-tabs { display: block; }
+.w4os-profile-tabs ul { list-style: none; display: flex; flex-wrap: wrap; gap: .25em 1.25em; padding: 0; margin: 1.5em 0 1em; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
+.w4os-profile-tabs li { margin: 0; }
+.w4os-profile-tabs a { display: block; padding: .4em 0; text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.w4os-profile-tabs a[aria-current="page"] { border-bottom-color: currentColor; font-weight: 600; }
+/* One under the other, the whole width; beside their list where there is one (the helpers' block) */
+.profile-items { display: grid; gap: 1rem; align-items: start; }
+.profile-items:has(> .profile-items-list) { grid-template-columns: minmax(8rem, 14rem) minmax(0, 1fr); }
 .profile-items-list, .profile-items-list li { list-style: none; margin: 0; padding: 0; }
 .profile-items-list a[aria-current="true"] { font-weight: 600; }
-.profile-item { display: grid; grid-template-columns: minmax(8rem, 16rem) 1fr; gap: 1rem; margin-bottom: 1rem; }
+/* Each its picture beside its text, its text the whole width without one */
+.profile-item { display: grid; grid-template-columns: minmax(8rem, 16rem) minmax(0, 1fr); gap: 1rem; margin-bottom: 1rem; }
+.profile-item > .profile-item-text:first-child { grid-column: 1 / -1; }
 .profile-item-picture { display: block; width: auto; height: auto; max-width: 100%; max-height: 16rem; object-fit: contain; border-radius: .4rem; }
 .profile-item h3 { margin-top: 0; }
 .profile-item-label { font-weight: 600; }

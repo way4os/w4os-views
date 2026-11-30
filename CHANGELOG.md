@@ -2,6 +2,8 @@
 
 ### Unreleased
 
+- new (profiles): the tabs of a profile and the section open, the same on every site (ProfileHtml::tabs(), opened())
+- fix (profiles): the picks and the tabs of a profile the whole width of the page, in any theme
 - change (links): a button drawn with the views' own classes, styled by views.css, a theme's classes after them (Link $theme)
 - fix (pages): the number of the step to do now seen on a site without an accent
 - new (pages): the style of what the views draw, common then for each client, the files of every page (Assets::page())
