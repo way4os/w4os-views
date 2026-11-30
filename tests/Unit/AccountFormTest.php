@@ -47,6 +47,24 @@ describe('what a posted form of the account sends', function () {
                 'confirmEmail' => true, 'link' => 'https://example.org/confirm?token={token}']);
     });
 
+    test('has the email of the account of the site that holds the name asked, for the engine to give it to that account alone', function () use ($posted, $link) {
+        $contract = new Contract(contract());
+        $asked = [];
+        $held = function (string $name) use (&$asked): ?string {
+            $asked[] = $name;
+
+            return strtolower($name) === 'ada love' ? 'ada.site@example.org' : null;
+        };
+
+        expect(AccountForm::sent(AccountForm::of($contract, 'register'), $posted, ['link' => $link, 'held' => $held])['attributes'])->toMatchArray(['held' => ['email' => 'ada.site@example.org']])
+            ->and(AccountForm::sent(AccountForm::of($contract, 'another'), ['firstName' => 'Ada', 'lastName' => 'Love', 'password' => 'x', 'passwordConfirm' => 'x'], ['held' => $held, 'account' => ['email' => 'ada.site@example.org']])['attributes'])
+                ->toMatchArray(['email' => 'ada.site@example.org', 'held' => ['email' => 'ada.site@example.org']])
+            // A name no account holds, a site that does not say: nothing added
+            ->and(AccountForm::sent(AccountForm::of($contract, 'register'), ['firstName' => 'Bob'] + $posted, ['link' => $link, 'held' => $held])['attributes'])->not->toHaveKey('held')
+            ->and(AccountForm::sent(AccountForm::of($contract, 'register'), $posted, ['link' => $link])['attributes'])->not->toHaveKey('held')
+            ->and($asked)->toBe(['Ada Love', 'Ada Love', 'Bob Love']);
+    });
+
     test('has what the form says the site adds: the link a mail leads to, no mail on a test site, an avatar active at once where the site confirms no email', function () use ($posted, $link) {
         $contract = new Contract(contract());
         $register = AccountForm::of($contract, 'register');

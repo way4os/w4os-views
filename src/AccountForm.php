@@ -87,9 +87,11 @@ final class AccountForm
      *
      * @param array<string,mixed> $form
      * @param array<string,mixed> $posted
-     * @param array{link?: \Closure(string): string, sends?: bool, confirm?: bool, account?: array<string,string>} $site the address
-     *     of the page of a form with `{token}` in it, whether the site mails (false: a test site), whether it has the emails
-     *     confirmed, the values of who is signed in (`account`: their `email`)
+     * @param array{link?: \Closure(string): string, sends?: bool, confirm?: bool, account?: array<string,string>, held?: \Closure(string): ?string} $site
+     *     the address of the page of a form with `{token}` in it, whether the site mails (false: a test site), whether it has the
+     *     emails confirmed, the values of who is signed in (`account`: their `email`), the email of the account of the site that
+     *     holds a name (`held`, for a site that keeps its accounts and avatars linked: by its display name or its login, compared
+     *     without case and with its spaces as one; null when none does)
      * @return array{attributes: array<string,mixed>, refused: ?array{key: string, field: string, site?: string}}
      */
     public static function sent(array $form, array $posted, array $site = []): array
@@ -123,6 +125,11 @@ final class AccountForm
             $attributes[$name] = $value;
         }
         $adds = (array) ($form['sends'] ?? []);
+        // The account of the site that holds the name asked: the engine gives it to that account's email alone (name-held)
+        if (! empty($adds['held']) && isset($site['held'])) {
+            $name = trim(($attributes['firstName'] ?? '').' '.($attributes['lastName'] ?? '')) ?: (string) ($attributes['name'] ?? '');
+            ($email = $name === '' ? null : ($site['held'])((string) preg_replace('/\s+/', ' ', $name))) === null || $attributes['held'] = ['email' => $email];
+        }
         if (! empty($adds['confirmEmail']) && ! ($site['confirm'] ?? true)) {
             return ['attributes' => $attributes + ['active' => true], 'refused' => null];
         }

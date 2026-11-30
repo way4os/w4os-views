@@ -14,7 +14,7 @@ describe('the forms of an account', function () {
             // The site's part, said on the field
             ->and($fields['passwordConfirm']['confirms'])->toBe('password')
             ->and($fields['terms']['site'])->toBe('terms')
-            ->and($register['sends'])->toBe(['confirmEmail' => true, 'link' => ['form' => 'confirm']])
+            ->and($register['sends'])->toBe(['confirmEmail' => true, 'link' => ['form' => 'confirm'], 'held' => true])
             ->and($register['done']['confirm'])->toBe('registered_confirm')
             ->and(array_column($contract->accountOf('reset')['fields'], 'from', 'name'))->toBe(['token' => 'query'])
             ->and($contract->accountOf('signIn')['failed'])->toBe('sign_in_failed')
