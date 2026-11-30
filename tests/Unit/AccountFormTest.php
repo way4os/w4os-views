@@ -74,6 +74,22 @@ describe('what a posted form of the account sends', function () {
     });
 });
 
+describe('what the page of one\'s own avatar sends', function () {
+    $mine = (new W4OS\Views\Contract(W4OS\Engine\Api\Contract::document()))->listOf('avatars')['pages']['mine'];
+    $link = fn (string $page) => "https://example.org/$page?token={token}";
+
+    test('asks a new email to be confirmed by the link mailed to it where the site confirms emails, as the page says', function () use ($mine, $link) {
+        expect(AccountForm::itemSends($mine, ['email' => 'new@example.org', 'about' => 'Hi'], ['link' => $link]))
+            ->toBe(['email' => 'new@example.org', 'about' => 'Hi', 'confirmEmail' => true, 'link' => 'https://example.org/confirm?token={token}'])
+            // No mail on a test site: the link shown instead
+            ->and(AccountForm::itemSends($mine, ['email' => 'new@example.org'], ['link' => $link, 'sends' => false]))->toMatchArray(['confirmEmail' => true, 'send' => false])
+            // A site that confirms no email, a change without an email, the page of a manager: as they are
+            ->and(AccountForm::itemSends($mine, ['email' => 'new@example.org'], ['link' => $link, 'confirm' => false]))->toBe(['email' => 'new@example.org'])
+            ->and(AccountForm::itemSends($mine, ['about' => 'Hi'], ['link' => $link]))->toBe(['about' => 'Hi'])
+            ->and(AccountForm::itemSends(['after' => 'back'], ['email' => 'new@example.org'], ['link' => $link]))->toBe(['email' => 'new@example.org']);
+    });
+});
+
 describe('what a form of the account says once its operation answered', function () {
     $avatar = ['data' => ['type' => 'avatars', 'id' => 'u1', 'attributes' => ['name' => 'Ada Love']]];
 

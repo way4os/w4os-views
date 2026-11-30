@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- new (account): what the page of one's own avatar adds to its changes, a new email to confirm (AccountForm::itemSends())
 - new (profiles): the banner of a profile without its name as a title, for a page the site titles (ProfileHtml option title)
 - new (lists): every type of cell in ListHtml::cell(): role, status, area, size, usage, email, hop, database, group, dimensions, map, avatar, tag
 - new (notices): the operation of a notice of a restart, its request and who may do it (Notice::request(), allows())

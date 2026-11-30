@@ -135,6 +135,30 @@ final class AccountForm
     }
 
     /**
+     * What a site adds to the changes of the page of an item it posts (x-list `pages`, its `sends`): a new email waits for its
+     * confirmation by the link mailed to it (`confirmEmail`, the address of the page of the form it names, no mail on a test site)
+     * where the site confirms emails; the changes as they are otherwise.
+     *
+     * @param array<string,mixed> $page the page of the item (listOf()['pages'][...])
+     * @param array<string,mixed> $changes what the form changes
+     * @param array{link?: \Closure(string): string, sends?: bool, confirm?: bool} $site as sent() takes it
+     * @return array<string,mixed>
+     */
+    public static function itemSends(array $page, array $changes, array $site = []): array
+    {
+        $adds = (array) ($page['sends'] ?? []);
+        if (! array_key_exists('email', $changes) || empty($adds['confirmEmail']) || ! ($site['confirm'] ?? true)) {
+            return $changes;
+        }
+        $changes += ['confirmEmail' => true];
+        if (isset($adds['link']['form'], $site['link'])) {
+            $changes += ['link' => $site['link']((string) $adds['link']['form'])] + (($site['sends'] ?? true) ? [] : ['send' => false]);
+        }
+
+        return $changes;
+    }
+
+    /**
      * The other forms the page of a form leads to (`links` of the form), the ones to show now: one marked `guest` only when
      * nobody is signed in, one marked `open` only while the grid takes new avatars. Each its `form` (the bridge puts the
      * address of the page that shows it), the key of its `label`, and of what is said before it (`intro`, null for none). A
