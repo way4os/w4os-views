@@ -17,6 +17,8 @@ describe('a cell of a list or of an item', function () {
     test('counts in the plural of the language, its number said as the others', function () {
         expect(ListHtml::cell(['name' => 'prims', 'type' => 'number', 'count' => 'count_prims'], ['prims' => 2150], ['language' => 'en']))->toBe('2,150 prims')
             ->and(ListHtml::cell(['name' => 'prims', 'type' => 'number', 'count' => 'count_prims'], ['prims' => 1], ['language' => 'en']))->toBe('1 prim')
+            // Alone in its column, its header saying what it counts: its number
+            ->and(ListHtml::cell(['name' => 'prims', 'type' => 'number', 'count' => 'count_prims'], ['prims' => 2150], ['language' => 'en', 'counted' => false]))->toBe('2,150')
             // A count the engine has no plural for: the site's text, its number in it
             ->and(ListHtml::cell(['name' => 'n', 'type' => 'number', 'count' => 'count_things'], ['n' => 3], ['t' => fn (string $key) => '%d things', 'language' => 'en']))->toBe('3 things');
     });

@@ -20,7 +20,8 @@ namespace W4OS\Views;
  * - `map`: Closure(string $picture): string, the HTML of the map of a region (the picture closure without it);
  * - `avatar`: Closure(string $uuid): ?array, the avatar of a UUID (`name`, `profileImage`, `profilePage`), null when unknown;
  * - `time`: Closure(mixed $value, string $style, bool $zoned): string, the HTML of a time as the site tells it (its local time);
- * - `dates`: the style of the times of a cell (Dates: `list` by default); `zoned`: whether a time says its zone (a detail).
+ * - `dates`: the style of the times of a cell (Dates: `list` by default); `zoned`: whether a time says its zone (a detail);
+ * - `counted`: false shows a count as its number alone (a column whose header says what it counts).
  */
 final class ListHtml
 {
@@ -206,7 +207,7 @@ final class ListHtml
             $type === 'dimensions' && (isset($item['width']) || is_numeric($value)) => self::e($t('unit_dimensions', [self::number($item['width'] ?? $value, $language, 0), self::number($item['height'] ?? $item['width'] ?? $value, $language, 0)])),
             $empty => '',
             $type === 'table' => self::records((array) $value, (array) ($column['columns'] ?? []), $options),
-            isset($column['count']) && is_numeric($value) => self::e(self::counted((string) $column['count'], (int) $value, $language, $t)),
+            isset($column['count']) && is_numeric($value) => self::e(($options['counted'] ?? true) ? self::counted((string) $column['count'], (int) $value, $language, $t) : self::number($value, $language, 0)),
             // With its unit when it has one (60 min, 1,024 m²), not cut from it
             $type === 'number' && is_numeric($value) => self::e(self::number($value, $language, (int) ($column['decimals'] ?? 0)).(isset($column['unit']) && $column['unit'] !== '' ? "\u{00A0}".$column['unit'] : '')),
             $type === 'duration' && is_numeric($value) => self::e(self::duration((int) $value, $t)),
