@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- fix (forms): FormView::onSite(), an address under the site that shows the form is one of its pages, whatever site the grid knows
 - new (forms): FormView::byHand(), the settings a site cannot write: each reason once, one block of lines for each file
 - fix (lists): the dot between the folded parts of a row drawn by the style, a space in the markup (w4os-dot)
 - fix (assets): every file of the views loaded by Assets::page() or said the admin's, tested: none forgotten

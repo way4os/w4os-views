@@ -444,6 +444,40 @@ final readonly class FormView
     }
 
     /**
+     * The values of a form as the site that shows it reads them: the address of a `web-address` field that may be a page of the
+     * site is one of its pages (`page`) when it is under the address of the site, of another server (`url`) else. The engine
+     * knows the site of the grid only, which may be another one (a staging site of the same grid).
+     *
+     * @param array<string,mixed> $form
+     * @param array<string,mixed> $values
+     * @param string $site the address of the site, its home
+     * @return array<string,mixed>
+     */
+    public static function onSite(array $form, array $values, string $site): array
+    {
+        $home = parse_url(trim($site));
+        if (! is_array($home) || empty($home['host'])) {
+            return $values;
+        }
+        $host = strtolower($home['host']).(isset($home['port']) ? ':'.$home['port'] : '');
+        $path = rtrim($home['path'] ?? '', '/').'/';
+        foreach ((array) ($form['fields'] ?? []) as $field) {
+            $value = $values[$field['name'] ?? ''] ?? null;
+            if (($field['type'] ?? '') !== 'web-address' || ! isset($field['ways']['page']) || ! is_array($value)
+                || ! in_array($value['way'] ?? '', ['page', 'url'], true) || trim((string) ($value['url'] ?? '')) === '') {
+                continue;
+            }
+            $url = parse_url(trim((string) $value['url']));
+            $under = is_array($url) && ! empty($url['host'])
+                && strtolower($url['host']).(isset($url['port']) ? ':'.$url['port'] : '') === $host
+                && str_starts_with(rtrim($url['path'] ?? '', '/').'/', $path);
+            $values[$field['name']]['way'] = $under ? 'page' : 'url';
+        }
+
+        return $values;
+    }
+
+    /**
      * What the site cannot write of this form, to set by hand in the files of the grid (meta.fixed of the engine): each reason once
      * (`reasons`, notices of the engine), then one block for each file (`files`: its name and its lines, each section once), for the
      * fields of the form shown now, in their order.
