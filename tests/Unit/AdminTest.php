@@ -58,7 +58,7 @@ describe('the admin of a site', function () {
         $admin = (new Contract(contract()))->adminOf();
 
         expect(array_column($admin['pages'], 'name'))->toBe(['dashboard', 'grid', 'simulators', 'regions', 'avatars', 'services', 'site', 'health'])
-            ->and(array_diff_key($admin['pages'][0], ['parts' => 1]))->toBe(['name' => 'dashboard', 'label' => 'dashboard_title'])
+            ->and(array_diff_key($admin['pages'][0], ['parts' => 1]))->toBe(['name' => 'dashboard', 'icon' => 'layout-dashboard', 'label' => 'dashboard_title'])
             // The dashboard with what it shows, as the engine says it: its notices, its cards
             ->and(array_keys($admin['pages'][0]['parts'][0]))->toBe(['kind', 'notices', 'cards'])
             ->and(array_column($admin['pages'][0]['parts'][0]['cards'], 'kind'))->toBe(['block', 'block', 'count', 'count', 'counts', 'rows'])
@@ -66,6 +66,11 @@ describe('the admin of a site', function () {
             ->and($admin['headings'])->toBe('titles')
             ->and((new Contract(['paths' => []] + ['x-admin' => ['pages' => [], 'sections' => 'tabs']]))->adminOf()['headings'])->toBe('tabs')
             ->and((new Contract(['paths' => []] + ['x-admin' => ['pages' => []]]))->adminOf()['headings'])->toBe('titles')
+            // The icons every page shares, as the engine names them (Tabler Icons); an engine that names none: the ones of the engine library
+            ->and($admin['icons']['health']['error'])->toBe('circle-x')
+            ->and($admin['icons']['actions']['more'])->toBe('dots-vertical')
+            ->and((new Contract(['paths' => []] + ['x-admin' => ['pages' => [], 'icons' => ['actions' => ['view' => 'eye-check']]]]))->adminOf()['icons'])->toBe(['actions' => ['view' => 'eye-check']])
+            ->and((new Contract(['paths' => []] + ['x-admin' => ['pages' => []]]))->adminOf()['icons'])->toBe(W4OS\Engine\Api\Admin::ICONS)
             // A contract that says none (an engine of before): no page, the bridge has nothing to draw from it
             ->and((new Contract(['paths' => []] + ['x-admin' => ['pages' => 'x']]))->adminOf()['pages'])->toBe([]);
     });
@@ -122,13 +127,13 @@ describe('the admin of a site', function () {
 
         expect(array_keys($menu))->toBe(['dashboard', 'simulators', 'regions', 'avatars', 'health'])
             ->and(array_column($menu['avatars']['children'], 'name'))->toBe(['posts'])
-            ->and($menu['regions'])->toBe(['name' => 'regions', 'label' => 'regions_title', 'parts' => [['kind' => 'list', 'type' => 'regions']]])
+            ->and($menu['regions'])->toBe(['name' => 'regions', 'icon' => 'map', 'label' => 'regions_title', 'parts' => [['kind' => 'list', 'type' => 'regions']]])
             // Everything seen: the tree as it is
             ->and(AdminMenu::of($pages, static fn (array $part): bool => true))->toBe($pages)
             // A page that keeps a part of several keeps only that one
-            ->and($settings['grid']['children'])->toBe([['name' => 'connection', 'label' => 'admin_connection', 'parts' => [['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust']]]]])
+            ->and($settings['grid']['children'])->toBe([['name' => 'connection', 'icon' => 'plug-connected', 'label' => 'admin_connection', 'parts' => [['kind' => 'settings', 'group' => 'grid', 'sections' => ['robust', 'services']]]], ['name' => 'login-service', 'icon' => 'login', 'label' => 'group_login_service', 'parts' => [['kind' => 'settings', 'group' => 'grid', 'sections' => ['login']]]]])
             // A page with nothing of its own left keeps its children: a heading over them
-            ->and($settings['regions'])->toBe(['name' => 'regions', 'label' => 'regions_title', 'children' => [['name' => 'map', 'label' => 'settings_menu_map', 'parts' => [['kind' => 'settings', 'group' => 'map']]]]])
+            ->and($settings['regions'])->toBe(['name' => 'regions', 'icon' => 'map', 'label' => 'regions_title', 'children' => [['name' => 'map', 'icon' => 'map-2', 'label' => 'settings_menu_map', 'parts' => [['kind' => 'settings', 'group' => 'map']]]]])
             // The site keeps what it has of settings: how the teleport links are written
             ->and(array_keys($settings))->toBe(['grid', 'regions', 'avatars', 'services', 'site'])
             ->and(array_column($settings['site']['children'], 'name'))->toBe(['links']);

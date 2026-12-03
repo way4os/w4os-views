@@ -2,6 +2,8 @@
 
 ### Unreleased
 
+- new (admin): Contract::adminOf() gives the icons every page shares (x-admin icons: health levels, actions), the engine library's for an engine that names none
+
 ### 3.0.0-beta.16
 
 - fix (forms): FormView::onSite(), an address under the site that shows the form is one of its pages, whatever site the grid knows

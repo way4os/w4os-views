@@ -370,11 +370,12 @@ final class Contract
      * The admin of a site, as the contract says it (`x-admin`): `pages`, the pages of its menu in their order (AdminMenu), and
      * `site`, the form of the settings the site has of its own (siteFormOf()), and `notices`, the operation that gives what every
      * page of the admin shows in the place the site has for its notices (its `method`, its `path` under the grid, as a client of
-     * the engine takes it; Notice::listed() reads its answer), null for an engine that has none; `sections`, how every page of
+     * the engine takes it; Notice::listed() reads its answer), null for an engine that has none; `icons`, the icons every page shares
+     * (`health`, `actions`: their names in Tabler Icons); `sections`, how every page of
      * settings shows its sections (`tabs`: each a tab under its title), null when it does not say. An engine that does not say
      * the admin yet: its own (Api\Admin::document()); none: no page.
      *
-     * @return array{pages: list<array<string,mixed>>, site: ?array<string,mixed>, notices: ?array{operation: string, method: string, path: string}, sections: ?string}
+     * @return array{pages: list<array<string,mixed>>, site: ?array<string,mixed>, notices: ?array{operation: string, method: string, path: string}, headings: string, icons: array<string,array<string,string>>}
      */
     public function adminOf(): array
     {
@@ -389,7 +390,9 @@ final class Contract
 
         return ['pages' => $pages, 'site' => is_array($admin['site'] ?? null) ? $admin['site'] : null, 'notices' => $notices,
             // How a tab shows the groups of its parts (page › sections, its tabs › headings): titles, or links; tabs for an engine of before
-            'headings' => is_string($admin['headings'] ?? null) ? $admin['headings'] : (($admin['sections'] ?? null) === 'tabs' ? 'tabs' : 'titles')];
+            'headings' => is_string($admin['headings'] ?? null) ? $admin['headings'] : (($admin['sections'] ?? null) === 'tabs' ? 'tabs' : 'titles'),
+            // The icons every page shares, by their names in Tabler Icons (health levels, actions); an engine that names none: the library's
+            'icons' => is_array($admin['icons'] ?? null) ? $admin['icons'] : (defined(\W4OS\Engine\Api\Admin::class.'::ICONS') ? \W4OS\Engine\Api\Admin::ICONS : [])];
     }
 
     /**

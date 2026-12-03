@@ -61,7 +61,7 @@ describe('a list to show', function () {
             ->and($indicators['enabled'])->toMatchArray(['icon' => 'power', 'tone' => 'ok', 'label' => 'state_enabled'])
             ->and($indicators['enabled']['action'])->toBeInstanceOf(ActionView::class)
             ->and($indicators['enabled']['action']->name)->toBe('disable')
-            ->and($indicators['state'])->toMatchArray(['icon' => 'play', 'tone' => 'ok'])
+            ->and($indicators['state'])->toMatchArray(['icon' => 'player-play', 'tone' => 'ok'])
             ->and($indicators['state']['action']->ask)->toBe('ask_stop_instance')
             ->and($indicators['connections.screen'])->toMatchArray(['tone' => 'failed', 'action' => null]);
     });
