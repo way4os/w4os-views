@@ -442,4 +442,53 @@ final readonly class FormView
 
         return $names;
     }
+
+    /**
+     * What the site cannot write of this form, to set by hand in the files of the grid (meta.fixed of the engine): each reason once
+     * (`reasons`, notices of the engine), then one block for each file (`files`: its name and its lines, each section once), for the
+     * fields of the form shown now, in their order.
+     *
+     * @param array<string,array{reason?:mixed,file?:?string,text?:string}> $fixed by field
+     * @return array{reasons:list<mixed>,files:list<array{file:string,text:string}>}
+     */
+    public function byHand(array $fixed): array
+    {
+        $reasons = [];
+        $blocks = [];
+        foreach ((array) ($this->form['fields'] ?? []) as $field) {
+            $line = $fixed[$field['name'] ?? ''] ?? null;
+            if (! is_array($line) || ! self::met($field, $this->item)) {
+                continue;
+            }
+            isset($line['reason']) && ! in_array($line['reason'], $reasons, true) && $reasons[] = $line['reason'];
+            $file = (string) ($line['file'] ?? '');
+            $section = '';
+            foreach (preg_split('/\R/', (string) ($line['text'] ?? '')) ?: [] as $text) {
+                $text = trim($text);
+                if ($text === '') {
+                    continue;
+                }
+                if (preg_match('/^\[(.+)\]$/', $text, $m) === 1) {
+                    $section = $m[1];
+                    $blocks[$file][$section] ??= [];
+
+                    continue;
+                }
+                $blocks[$file][$section][$text] = true;
+            }
+        }
+        $files = [];
+        foreach ($blocks as $file => $sections) {
+            $text = [];
+            foreach ($sections as $section => $lines) {
+                $section === '' || $text[] = "[$section]";
+                foreach (array_keys($lines) as $one) {
+                    $text[] = ($section === '' ? '' : '    ').$one;
+                }
+            }
+            $files[] = ['file' => (string) $file, 'text' => implode("\n", $text)];
+        }
+
+        return ['reasons' => $reasons, 'files' => $files];
+    }
 }
